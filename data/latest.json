@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T05:10+08:00",
+ "updated": "2026-12-17T14:00+08:00",
  "currency": "TWD",
  "thresholds": {
   "out": 3500,
@@ -8,53 +8,28 @@
  "date_from": "2027-01-01",
  "date_to": "2027-01-31",
  "out": {
-  "2027-01-06": {
-   "price": 5727,
-   "airline": "真航空",
-   "dep": "12:40",
-   "arr": "16:00",
+  "2027-01-25": {
+   "price": 9250,
+   "airline": "泰赫航空",
+   "dep": "14:05",
+   "arr": "17:30",
    "stops": 0,
-   "route": "TPE→ICN",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDYoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+   "route": "TSA→GMP",
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjUoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
   }
  },
  "ret": {
-  "2027-01-12": {
-   "price": 8085,
-   "airline": "真航空",
-   "dep": "09:35",
-   "arr": "11:30",
+  "2027-01-20": {
+   "price": 7221,
+   "airline": "大韓航空",
+   "dep": "08:00",
+   "arr": "09:50",
    "stops": 0,
    "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTIoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjAoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
   }
  },
- "roundtrips": [
-  {
-   "out_date": "2027-01-06",
-   "ret_date": "2027-01-12",
-   "nights": 6,
-   "total": 13812,
-   "out": {
-    "price": 5727,
-    "airline": "真航空",
-    "dep": "12:40",
-    "arr": "16:00",
-    "stops": 0,
-    "route": "TPE→ICN",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDYoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   },
-   "ret": {
-    "price": 8085,
-    "airline": "真航空",
-    "dep": "09:35",
-    "arr": "11:30",
-    "stops": 0,
-    "route": "ICN→TPE",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTIoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   }
-  }
- ],
+ "roundtrips": [],
  "checked": 124,
  "failed": 122
 }
