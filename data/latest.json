@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T13:49+08:00",
+ "updated": "2026-12-22T01:57+08:00",
  "currency": "TWD",
  "thresholds": {
   "out": 3500,
@@ -7,64 +7,19 @@
  },
  "date_from": "2027-01-01",
  "date_to": "2027-01-31",
- "out": {},
- "ret": {
-  "2027-01-01": {
-   "price": 8475,
-   "airline": "泰赫航空",
-   "dep": "11:10",
-   "arr": "13:05",
+ "out": {
+  "2027-01-03": {
+   "price": 8126,
+   "airline": "中華航空",
+   "dep": "09:20",
+   "arr": "12:45",
    "stops": 0,
-   "route": "GMP→TSA",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDEoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-02": {
-   "price": 8599,
-   "airline": "台灣虎航",
-   "dep": "00:30",
-   "arr": "02:15",
-   "stops": 0,
-   "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDIoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-09": {
-   "price": 8222,
-   "airline": "真航空",
-   "dep": "09:35",
-   "arr": "11:30",
-   "stops": 0,
-   "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDkoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-15": {
-   "price": 6912,
-   "airline": "台灣虎航",
-   "dep": "00:30",
-   "arr": "02:15",
-   "stops": 0,
-   "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTUoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-18": {
-   "price": 7282,
-   "airline": "大韓航空",
-   "dep": "08:00",
-   "arr": "09:50",
-   "stops": 0,
-   "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTgoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-20": {
-   "price": 9018,
-   "airline": "大韓航空",
-   "dep": "13:50",
-   "arr": "15:55",
-   "stops": 0,
-   "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjAoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+   "route": "TSA→GMP",
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDMoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
   }
  },
+ "ret": {},
  "roundtrips": [],
  "checked": 124,
- "failed": 118
+ "failed": 123
 }
