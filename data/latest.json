@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T04:08+08:00",
+ "updated": "2026-12-21T07:39+08:00",
  "currency": "TWD",
  "thresholds": {
   "out": 3500,
@@ -8,203 +8,27 @@
  "date_from": "2027-01-01",
  "date_to": "2027-01-31",
  "out": {
-  "2027-01-08": {
-   "price": 6750,
-   "airline": "泰赫航空",
-   "dep": "14:05",
-   "arr": "17:30",
-   "stops": 0,
-   "route": "TSA→GMP",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDgoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-10": {
-   "price": 6750,
-   "airline": "泰赫航空",
-   "dep": "14:05",
-   "arr": "17:30",
-   "stops": 0,
-   "route": "TSA→GMP",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTAoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-16": {
-   "price": 16359,
-   "airline": "大韓航空",
-   "dep": "11:05",
-   "arr": "14:40",
+  "2027-01-24": {
+   "price": 18333,
+   "airline": "長榮航空",
+   "dep": "07:05",
+   "arr": "10:30",
    "stops": 0,
    "route": "TPE→ICN",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTYoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjQoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
   },
-  "2027-01-29": {
-   "price": 13206,
-   "airline": "大韓航空",
-   "dep": "11:05",
-   "arr": "14:40",
+  "2027-01-26": {
+   "price": 10116,
+   "airline": "濟州航空",
+   "dep": "13:35",
+   "arr": "17:00",
    "stops": 0,
    "route": "TPE→ICN",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjYoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
   }
  },
- "ret": {
-  "2027-01-11": {
-   "price": 7369,
-   "airline": "泰赫航空",
-   "dep": "11:10",
-   "arr": "13:05",
-   "stops": 0,
-   "route": "GMP→TSA",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTEoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-13": {
-   "price": 7369,
-   "airline": "泰赫航空",
-   "dep": "11:10",
-   "arr": "13:05",
-   "stops": 0,
-   "route": "GMP→TSA",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTMoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-15": {
-   "price": 7709,
-   "airline": "真航空",
-   "dep": "09:35",
-   "arr": "11:30",
-   "stops": 0,
-   "route": "ICN→TPE",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTUoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  },
-  "2027-01-18": {
-   "price": 7369,
-   "airline": "泰赫航空",
-   "dep": "11:10",
-   "arr": "13:05",
-   "stops": 0,
-   "route": "GMP→TSA",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTgoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-  }
- },
- "roundtrips": [
-  {
-   "out_date": "2027-01-08",
-   "ret_date": "2027-01-11",
-   "nights": 3,
-   "total": 14119,
-   "out": {
-    "price": 6750,
-    "airline": "泰赫航空",
-    "dep": "14:05",
-    "arr": "17:30",
-    "stops": 0,
-    "route": "TSA→GMP",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDgoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   },
-   "ret": {
-    "price": 7369,
-    "airline": "泰赫航空",
-    "dep": "11:10",
-    "arr": "13:05",
-    "stops": 0,
-    "route": "GMP→TSA",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTEoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   }
-  },
-  {
-   "out_date": "2027-01-08",
-   "ret_date": "2027-01-13",
-   "nights": 5,
-   "total": 14119,
-   "out": {
-    "price": 6750,
-    "airline": "泰赫航空",
-    "dep": "14:05",
-    "arr": "17:30",
-    "stops": 0,
-    "route": "TSA→GMP",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDgoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   },
-   "ret": {
-    "price": 7369,
-    "airline": "泰赫航空",
-    "dep": "11:10",
-    "arr": "13:05",
-    "stops": 0,
-    "route": "GMP→TSA",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTMoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   }
-  },
-  {
-   "out_date": "2027-01-10",
-   "ret_date": "2027-01-13",
-   "nights": 3,
-   "total": 14119,
-   "out": {
-    "price": 6750,
-    "airline": "泰赫航空",
-    "dep": "14:05",
-    "arr": "17:30",
-    "stops": 0,
-    "route": "TSA→GMP",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTAoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   },
-   "ret": {
-    "price": 7369,
-    "airline": "泰赫航空",
-    "dep": "11:10",
-    "arr": "13:05",
-    "stops": 0,
-    "route": "GMP→TSA",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTMoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   }
-  },
-  {
-   "out_date": "2027-01-08",
-   "ret_date": "2027-01-15",
-   "nights": 7,
-   "total": 14459,
-   "out": {
-    "price": 6750,
-    "airline": "泰赫航空",
-    "dep": "14:05",
-    "arr": "17:30",
-    "stops": 0,
-    "route": "TSA→GMP",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDgoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   },
-   "ret": {
-    "price": 7709,
-    "airline": "真航空",
-    "dep": "09:35",
-    "arr": "11:30",
-    "stops": 0,
-    "route": "ICN→TPE",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTUoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   }
-  },
-  {
-   "out_date": "2027-01-10",
-   "ret_date": "2027-01-15",
-   "nights": 5,
-   "total": 14459,
-   "out": {
-    "price": 6750,
-    "airline": "泰赫航空",
-    "dep": "14:05",
-    "arr": "17:30",
-    "stops": 0,
-    "route": "TSA→GMP",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTAoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   },
-   "ret": {
-    "price": 7709,
-    "airline": "真航空",
-    "dep": "09:35",
-    "arr": "11:30",
-    "stops": 0,
-    "route": "ICN→TPE",
-    "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTUoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-   }
-  }
- ],
+ "ret": {},
+ "roundtrips": [],
  "checked": 124,
- "failed": 114
+ "failed": 122
 }
