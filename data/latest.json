@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T01:57+08:00",
+ "updated": "2026-12-22T10:11+08:00",
  "currency": "TWD",
  "thresholds": {
   "out": 3500,
@@ -7,19 +7,28 @@
  },
  "date_from": "2027-01-01",
  "date_to": "2027-01-31",
- "out": {
-  "2027-01-03": {
-   "price": 8126,
-   "airline": "中華航空",
-   "dep": "09:20",
-   "arr": "12:45",
+ "out": {},
+ "ret": {
+  "2027-01-14": {
+   "price": 9360,
+   "airline": "真航空",
+   "dep": "09:35",
+   "arr": "11:30",
    "stops": 0,
-   "route": "TSA→GMP",
-   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMDMoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+   "route": "ICN→TPE",
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMTQoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+  },
+  "2027-01-29": {
+   "price": 9197,
+   "airline": "泰赫航空",
+   "dep": "11:10",
+   "arr": "13:05",
+   "stops": 0,
+   "route": "GMP→TSA",
+   "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDEtMjkoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
   }
  },
- "ret": {},
  "roundtrips": [],
  "checked": 124,
- "failed": 123
+ "failed": 122
 }
