@@ -93,7 +93,8 @@ def parse_options(html):
         raise PageError("頁面裡沒有航班資料")
     data = script.text().split("data:", 1)[1].rsplit(",", 1)[0]
     if data.endswith("errorHasStatus: true"):
-        return []  # Google 明確回覆「這天沒有航班」，不算失敗
+        # 追蹤的航線每天都有班機，Google 回這個通常是不給資料（例如機房 IP），當作失敗以保留舊價格
+        raise PageError("Google 回覆沒有航班（errorHasStatus）")
     payload = json.loads(data)
 
     options = []
@@ -120,13 +121,25 @@ def parse_options(html):
                 })
             except (IndexError, TypeError, ValueError):
                 continue  # 這一筆資料不完整，跳過，其他照常
+    if not options:
+        raise PageError("頁面有資料但解析不到任何有價格的航班")
     return options
+
+
+def fetch_html(q, cfg):
+    """跟 fast_flights 一樣模擬 Chrome 抓頁面，但多帶 gl（地區）。
+    GitHub Actions 的機器在美國，Google 會依 IP 判斷地區；實測地區＝美國時頁面不含航班資料，
+    明確指定 gl=TW 讓 Google 用台灣地區回應。"""
+    from primp import Client
+
+    client = Client(impersonate="chrome_145", impersonate_os="macos", referer=True, cookie_store=True)
+    params = {**q.params(), "gl": cfg.get("region", "TW")}
+    return client.get("https://www.google.com/travel/flights", params=params).text
 
 
 def search_cheapest(day, origin, dest, cfg):
     """回傳這天這條航線最便宜的一筆，查不到回傳 None。"""
     from fast_flights import FlightQuery, Passengers, create_query
-    from fast_flights.fetcher import fetch_flights_html
 
     q = create_query(
         flights=[FlightQuery(date=day, from_airport=origin, to_airport=dest)],
@@ -137,13 +150,13 @@ def search_cheapest(day, origin, dest, cfg):
         max_stops=cfg.get("max_stops"),
     )
     last_err = None
-    for attempt in range(3):
+    for attempt in range(2):  # 每次失敗最多重試 1 次，避免整體跑超過 workflow 的 30 分鐘上限
         try:
-            options = parse_options(fetch_flights_html(q))
+            options = parse_options(fetch_html(q, cfg))
             break
         except Exception as e:
             last_err = e
-            time.sleep(5 * (attempt + 1))
+            time.sleep(4)
     else:
         raise last_err
 
@@ -282,9 +295,22 @@ def main(search=search_cheapest, now=None):
         sys.exit(1)
     state.pop("_blocked_notified", None)
 
-    # 價格走勢：價格有變才記一筆
+    # 這次沒查到的日子，沿用上次的價格並標記 stale，避免一次查詢失敗就把網頁資料清空
+    stale = 0
+    for direction in ("out", "ret"):
+        for day, info in prev_latest.get(direction, {}).items():
+            if day not in prices[direction] and day >= today.isoformat() \
+                    and cfg["date_from"] <= day <= cfg["date_to"]:
+                prices[direction][day] = {**info, "stale": True}
+                stale += 1
+    if stale:
+        print(f"沿用上次價格：{stale} 天")
+
+    # 價格走勢：價格有變才記一筆（沿用的舊價格不記）
     for direction in ("out", "ret"):
         for day, info in prices[direction].items():
+            if info.get("stale"):
+                continue
             series = history.setdefault(f"{direction}|{day}", [])
             if not series or series[-1][1] != info["price"]:
                 series.append([stamp, info["price"]])

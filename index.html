@@ -35,6 +35,8 @@
   .day.mid{background:var(--mid-bg)}
   .day.high{background:var(--high-bg)}
   .day.none{cursor:default;opacity:.45}
+.day.stale{opacity:.55} .day.stale .p::after{content:"*"}
+.warn{color:#f59e0b}
   .day.sel{border-color:var(--accent)}
   .day.best{position:relative}
   .day.best::after{content:"最低";position:absolute;top:-7px;right:-3px;background:var(--good);color:#fff;font-size:9px;padding:1px 4px;border-radius:6px}
@@ -191,8 +193,10 @@ async function load(){
     return;
   }
   const u = new Date(latest.updated);
-  document.getElementById("meta").textContent =
-    `最後更新 ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,"0")}:${String(u.getMinutes()).padStart(2,"0")}｜單程、1 位成人｜每 4 小時更新`;
+  const failNote = latest.failed
+    ? `｜<span class="warn">⚠️ 本次 ${latest.failed}/${latest.checked} 筆查詢失敗，標 * 的是沿用上次的價格</span>` : "";
+  document.getElementById("meta").innerHTML =
+    `最後更新 ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,"0")}:${String(u.getMinutes()).padStart(2,"0")}｜單程、1 位成人｜每 4 小時更新${failNote}`;
   render();
 }
 
@@ -222,6 +226,7 @@ function render(){
     if(info){
       cls = (th && info.price < th) ? "low" : (info.price <= median ? "mid" : "high");
       if(info.price === min) cls += " best";
+      if(info.stale) cls += " stale";
     }
     if(iso === selected) cls += " sel";
     html += `<div class="day ${cls}" data-iso="${iso}"><div class="d">${d.getDate()}</div><div class="p">${info ? (info.price/1000).toFixed(1)+"k" : "—"}</div></div>`;
@@ -240,6 +245,7 @@ function renderDetail(){
   const series = history[`${dir}|${selected}`] || [];
   box.innerHTML = `
     <h3>${fmtDate(selected)} ${dir==="out"?"去程":"回程"} 最便宜：${money(info.price)}</h3>
+    ${info.stale ? '<div class="sub warn">這次沒查到，顯示的是上次的價格</div>' : ''}
     <div class="row"><span>航空公司</span><span>${info.airline}</span></div>
     <div class="row"><span>航線</span><span>${info.route}</span></div>
     <div class="row"><span>時間</span><span>${info.dep} → ${info.arr}</span></div>
