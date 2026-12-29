@@ -68,9 +68,65 @@ def send_telegram(text):
 
 # ---------- 抓價格 ----------
 
+class PageError(Exception):
+    """Google 回傳的頁面裡沒有航班資料（被擋、驗證頁或暫時錯誤），值得重試。"""
+
+
+def _hm(value):
+    """Google 的時間格式會省略 0：[8] = 08:00、[None, 31] = 00:31"""
+    h, m = ([*(value or []), None, None])[:2]
+    return "%02d:%02d" % (h or 0, m or 0)
+
+
+def parse_options(html):
+    """自己解析 Google Flights 頁面，取代 fast_flights 內建的 parser。
+
+    fast_flights 3.1.0 的 parser 有兩個問題：
+    1. 只讀 payload[3]（其他航班），漏掉 payload[2]（Google「最佳」清單，廉航常在這裡）→ 價格記得偏高
+    2. 只要有一筆航班沒標價格（例如易斯達），整天就丟出 IndexError → 那天整個查不到
+    這裡兩組都讀，單筆資料有缺就跳過那一筆，不影響其他航班。
+    """
+    from selectolax.lexbor import LexborHTMLParser
+
+    script = LexborHTMLParser(html).css_first(r"script.ds\:1")
+    if script is None or "data:" not in script.text():
+        raise PageError("頁面裡沒有航班資料")
+    data = script.text().split("data:", 1)[1].rsplit(",", 1)[0]
+    if data.endswith("errorHasStatus: true"):
+        return []  # Google 明確回覆「這天沒有航班」，不算失敗
+    payload = json.loads(data)
+
+    options = []
+    for idx in (2, 3):
+        try:
+            block = payload[idx][0] or []
+        except (IndexError, TypeError):
+            continue
+        for item in block:
+            try:
+                flight = item[0]
+                price = item[1][0][1]
+                legs = flight[2]
+                if not price or price <= 0 or not legs:
+                    continue
+                first, last = legs[0], legs[-1]
+                options.append({
+                    "price": int(price),
+                    "airline": "、".join(dict.fromkeys(flight[1] or [])),
+                    "dep": _hm(first[8]),
+                    "arr": _hm(last[10]),
+                    "stops": len(legs) - 1,
+                    "route": f"{first[3]}→{last[6]}",
+                })
+            except (IndexError, TypeError, ValueError):
+                continue  # 這一筆資料不完整，跳過，其他照常
+    return options
+
+
 def search_cheapest(day, origin, dest, cfg):
     """回傳這天這條航線最便宜的一筆，查不到回傳 None。"""
-    from fast_flights import FlightQuery, Passengers, create_query, get_flights
+    from fast_flights import FlightQuery, Passengers, create_query
+    from fast_flights.fetcher import fetch_flights_html
 
     q = create_query(
         flights=[FlightQuery(date=day, from_airport=origin, to_airport=dest)],
@@ -81,30 +137,24 @@ def search_cheapest(day, origin, dest, cfg):
         max_stops=cfg.get("max_stops"),
     )
     last_err = None
-    for attempt in range(2):
+    for attempt in range(3):
         try:
-            results = get_flights(q)
+            options = parse_options(fetch_flights_html(q))
             break
         except Exception as e:
             last_err = e
-            time.sleep(5)
+            time.sleep(5 * (attempt + 1))
     else:
         raise last_err
 
-    options = [f for f in results if f.price and f.price > 0 and f.flights]
+    max_stops = cfg.get("max_stops")
+    if max_stops is not None:
+        options = [o for o in options if o["stops"] <= max_stops]
     if not options:
         return None
-    best = min(options, key=lambda f: f.price)
-    first, last = best.flights[0], best.flights[-1]
-    return {
-        "price": int(best.price),
-        "airline": "、".join(dict.fromkeys(best.airlines)),
-        "dep": "%02d:%02d" % first.departure.time,
-        "arr": "%02d:%02d" % last.arrival.time,
-        "stops": len(best.flights) - 1,
-        "route": f"{first.from_airport.code}→{last.to_airport.code}",
-        "url": q.url(),
-    }
+    best = min(options, key=lambda o: o["price"])
+    best["url"] = q.url()
+    return best
 
 
 def all_dates(cfg, today):
@@ -281,4 +331,7 @@ def main(search=search_cheapest, now=None):
 
 
 if __name__ == "__main__":
+    # 在 Windows 本機測試時，終端機編碼印不出 emoji 會當掉；GitHub（Linux）本來就沒問題
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     main()
