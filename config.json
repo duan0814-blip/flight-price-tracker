@@ -59,6 +59,16 @@
           "dep": "14:55",
           "arr": "17:15",
           "pin_price": 5085
+        },
+        {
+          "day": "2027-02-20",
+          "dir": "out",
+          "flight": "MM620",
+          "airline": "樂桃航空",
+          "route": "TPE→NRT",
+          "dep": "02:25",
+          "arr": "06:30",
+          "pin_price": 5240
         }
       ]
     },
