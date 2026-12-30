@@ -11,7 +11,7 @@
       "type": "event",
       "name": "fromis_9 日本飯咪",
       "city": "TYO",
-      "alert_out": 4000,
+      "alert_out": 5000,
       "alert_ret": 5000,
       "ret_city": "OSA",
       "group": "fromis9",
