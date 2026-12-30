@@ -1,11 +1,16 @@
-"""台北 ↔ 首爾 機票價格追蹤器
+"""機票價格追蹤器（台北出發，韓日泰）
+
+設定檔 config.json 裡有多張「追蹤卡」：
+- 🎤 場次卡（type=event）：為某一場活動追蹤，只查場次前後幾天，可加時間條件（當天到要提早落地、散場當晚回）
+- 📅 日期區間卡（type=range）：一段日期內每天都查，找最便宜的日子
 
 每次執行：
-1. 依 config.json 到 Google Flights 查每天、每條航線最便宜的單程票
-2. 把結果寫進 data/latest.json（網頁顯示用）和 data/history.json（價格走勢）
-3. 價格低於門檻、或比上次大跌時，發 Telegram 通知
+1. 把所有卡片需要的「日期 × 航線」整理成不重複的查詢清單，到 Google Flights 各查一次
+2. 每張卡依自己的時間條件，挑出每天最便宜的航班，寫進 data/latest.json（網頁用）和 data/history.json（走勢）
+3. 價格低於該卡門檻、或比上次大跌時，發 Telegram 通知；每天一則摘要
 """
 
+import html
 import json
 import os
 import sys
@@ -19,14 +24,29 @@ ROOT = Path(__file__).parent
 DATA = ROOT / "data"
 TZ = timezone(timedelta(hours=8))  # 台北時間
 
-DIRECTION_NAME = {"out": "去程 台北→首爾", "ret": "回程 首爾→台北"}
+ORIGIN_NAME = "台北"
+# 城市 → 從台北出發的直飛航線（只列真的有直飛的組合，避免浪費查詢）。網頁 index.html 裡有同一份清單。
+CITIES = {
+    "SEL": {"name": "首爾", "routes": [["TPE", "ICN"], ["TSA", "GMP"]]},
+    "PUS": {"name": "釜山", "routes": [["TPE", "PUS"]]},
+    "TYO": {"name": "東京", "routes": [["TPE", "NRT"], ["TPE", "HND"], ["TSA", "HND"]]},
+    "OSA": {"name": "大阪", "routes": [["TPE", "KIX"]]},
+    "NGO": {"name": "名古屋", "routes": [["TPE", "NGO"]]},
+    "FUK": {"name": "福岡", "routes": [["TPE", "FUK"]]},
+    "SPK": {"name": "札幌", "routes": [["TPE", "CTS"]]},
+    "BKK": {"name": "曼谷", "routes": [["TPE", "BKK"], ["TPE", "DMK"]]},
+}
+
+LAND_BEFORE_HOURS = 4      # 場次當天才到：開演前幾小時要落地
+SHOW_LENGTH_HOURS = 3      # 散場當晚回：估計演出長度
+AIRPORT_BUFFER_HOURS = 2   # 散場當晚回：散場到起飛至少要留的時間
 
 
 # ---------- 小工具 ----------
 
 def load_json(path, default):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except (FileNotFoundError, json.JSONDecodeError):
         return default
 
@@ -39,6 +59,10 @@ def money(n):
     return f"NT${n:,}"
 
 
+def esc(s):
+    return html.escape(str(s), quote=False)
+
+
 def weekday_zh(d):
     return "一二三四五六日"[date.fromisoformat(d).weekday()]
 
@@ -46,6 +70,29 @@ def weekday_zh(d):
 def fmt_date(d):
     dd = date.fromisoformat(d)
     return f"{dd.month}/{dd.day}({weekday_zh(d)})"
+
+
+def minutes(hm):
+    h, m = (hm or "00:00").split(":")
+    return int(h) * 60 + int(m)
+
+
+def hm(mins):
+    return "%02d:%02d" % divmod(mins, 60)
+
+
+def city_name(code):
+    return CITIES.get(code, {}).get("name", code)
+
+
+def dir_name(card, direction):
+    c = city_name(card.get("city"))
+    return f"去程 {ORIGIN_NAME}→{c}" if direction == "out" else f"回程 {c}→{ORIGIN_NAME}"
+
+
+def routes_for(card, direction):
+    routes = CITIES.get(card.get("city"), {}).get("routes", [])
+    return [tuple(r) if direction == "out" else (r[1], r[0]) for r in routes]
 
 
 def send_telegram(text):
@@ -66,6 +113,35 @@ def send_telegram(text):
         print(f"[TG] 發送失敗：{e}")
 
 
+# ---------- 舊格式轉換 ----------
+
+GLOBAL_KEYS = ("currency", "adults", "max_stops", "alert_drop_percent", "daily_summary_hour",
+               "request_delay_seconds", "region", "local_interval_hours")
+
+
+def migrate_config(cfg):
+    """舊版設定（只有一組台北⇄首爾日期）→ 一張日期區間卡 c1。"""
+    if "cards" in cfg:
+        return cfg
+    card = {
+        "id": "c1", "type": "range", "name": "台北⇄首爾", "city": "SEL",
+        "date_from": cfg.get("date_from"), "date_to": cfg.get("date_to"),
+        "nights_min": cfg.get("roundtrip_min_nights", 3), "nights_max": cfg.get("roundtrip_max_nights", 7),
+        "alert_out": cfg.get("alert_below_outbound"), "alert_ret": cfg.get("alert_below_return"),
+    }
+    return {**{k: cfg[k] for k in GLOBAL_KEYS if k in cfg}, "cards": [card] if card["date_from"] else []}
+
+
+def migrate_data(prev_latest, history, state):
+    """舊版資料（latest 只有 out/ret）→ 歸到卡片 c1，走勢與通知紀錄一起搬過去。"""
+    if prev_latest and "cards" not in prev_latest and ("out" in prev_latest or "ret" in prev_latest):
+        prev_latest = {**prev_latest, "cards": [
+            {"id": "c1", "out": prev_latest.get("out", {}), "ret": prev_latest.get("ret", {})}]}
+        history = {(k if k.count("|") >= 2 else "c1|" + k): v for k, v in history.items()}
+        state = {("c1|" + k if k.startswith(("out|", "ret|")) else k): v for k, v in state.items()}
+    return prev_latest, history, state
+
+
 # ---------- 抓價格 ----------
 
 class PageError(Exception):
@@ -78,7 +154,7 @@ def _hm(value):
     return "%02d:%02d" % (h or 0, m or 0)
 
 
-def parse_options(html):
+def parse_options(page):
     """自己解析 Google Flights 頁面，取代 fast_flights 內建的 parser。
 
     fast_flights 3.1.0 的 parser 有兩個問題：
@@ -88,12 +164,11 @@ def parse_options(html):
     """
     from selectolax.lexbor import LexborHTMLParser
 
-    script = LexborHTMLParser(html).css_first(r"script.ds\:1")
+    script = LexborHTMLParser(page).css_first(r"script.ds\:1")
     if script is None or "data:" not in script.text():
         raise PageError("頁面裡沒有航班資料")
     data = script.text().split("data:", 1)[1].rsplit(",", 1)[0]
     if data.endswith("errorHasStatus: true"):
-        # 追蹤的航線每天都有班機，Google 回這個通常是不給資料（例如機房 IP），當作失敗以保留舊價格
         raise PageError("Google 回覆沒有航班（errorHasStatus）")
     payload = json.loads(data)
 
@@ -127,9 +202,7 @@ def parse_options(html):
 
 
 def fetch_html(q, cfg):
-    """跟 fast_flights 一樣模擬 Chrome 抓頁面，但多帶 gl（地區）。
-    GitHub Actions 的機器在美國，Google 會依 IP 判斷地區；實測地區＝美國時頁面不含航班資料，
-    明確指定 gl=TW 讓 Google 用台灣地區回應。"""
+    """模擬 Chrome 抓頁面，並指定 gl（地區）=台灣。"""
     from primp import Client
 
     client = Client(impersonate="chrome_145", impersonate_os="macos", referer=True, cookie_store=True)
@@ -137,8 +210,8 @@ def fetch_html(q, cfg):
     return client.get("https://www.google.com/travel/flights", params=params).text
 
 
-def search_cheapest(day, origin, dest, cfg):
-    """回傳這天這條航線最便宜的一筆，查不到回傳 None。"""
+def search_options(day, origin, dest, cfg):
+    """回傳 (這天這條航線所有符合轉機條件的航班, Google Flights 網址)。查詢失敗會丟出例外。"""
     from fast_flights import FlightQuery, Passengers, create_query
 
     q = create_query(
@@ -150,7 +223,7 @@ def search_cheapest(day, origin, dest, cfg):
         max_stops=cfg.get("max_stops"),
     )
     last_err = None
-    for attempt in range(2):  # 每次失敗最多重試 1 次，避免整體跑超過 workflow 的 30 分鐘上限
+    for _ in range(2):  # 失敗重試 1 次
         try:
             options = parse_options(fetch_html(q, cfg))
             break
@@ -163,67 +236,129 @@ def search_cheapest(day, origin, dest, cfg):
     max_stops = cfg.get("max_stops")
     if max_stops is not None:
         options = [o for o in options if o["stops"] <= max_stops]
-    if not options:
-        return None
-    best = min(options, key=lambda o: o["price"])
-    best["url"] = q.url()
-    return best
+    return options, q.url()
 
 
-def all_dates(cfg, today):
-    d = max(date.fromisoformat(cfg["date_from"]), today)
-    end = date.fromisoformat(cfg["date_to"])
-    while d <= end:
-        yield d.isoformat()
-        d += timedelta(days=1)
+# ---------- 每張卡要查哪些日子 ----------
+
+def card_ended(card, today):
+    if card.get("type") == "event":
+        shows = card.get("shows") or []
+        return not shows or max(s["date"] for s in shows) < today.isoformat()
+    return not card.get("date_to") or card["date_to"] < today.isoformat()
 
 
-def collect(cfg, today, search=search_cheapest):
-    """查所有日期 × 航線，每個方向每天只留最便宜的一筆。"""
-    out = {"out": {}, "ret": {}}
-    total = failed = 0
-    for direction, routes in (("out", cfg["outbound_routes"]), ("ret", cfg["return_routes"])):
-        for day in all_dates(cfg, today):
-            for origin, dest in routes:
-                total += 1
-                try:
-                    r = search(day, origin, dest, cfg)
-                except Exception as e:
-                    failed += 1
-                    print(f"[錯誤] {day} {origin}→{dest}: {e}")
-                    r = None
-                if r and (day not in out[direction] or r["price"] < out[direction][day]["price"]):
-                    out[direction][day] = r
-                time.sleep(cfg.get("request_delay_seconds", 2))
-            got = out[direction].get(day)
-            print(f"{direction} {day}: {money(got['price']) + ' ' + got['airline'] if got else '查無'}")
-    return out, total, failed
+def card_windows(card, today):
+    """回傳 {"out": {日期: 時間條件}, "ret": {...}}。時間條件 None = 不限時間。"""
+    t = today.isoformat()
+    if card.get("type") == "event":
+        shows = sorted(card["shows"], key=lambda s: s["date"])
+        first, last = shows[0], shows[-1]
+        d1, dl = date.fromisoformat(first["date"]), date.fromisoformat(last["date"])
+        out, ret = {}, {}
+        for k in range(int(card.get("arrive_days", 2)), 0, -1):
+            out[(d1 - timedelta(days=k)).isoformat()] = None
+        if card.get("same_day") and first.get("time"):
+            arrive_by = minutes(first["time"]) - LAND_BEFORE_HOURS * 60
+            if arrive_by > 0:
+                out[d1.isoformat()] = {"arrive_by": hm(arrive_by)}
+        if card.get("same_night") and last.get("time"):
+            depart_after = minutes(last["time"]) + (SHOW_LENGTH_HOURS + AIRPORT_BUFFER_HOURS) * 60
+            if depart_after < 24 * 60:
+                ret[dl.isoformat()] = {"depart_after": hm(depart_after)}
+        for k in range(1, int(card.get("return_days", 2)) + 1):
+            ret[(dl + timedelta(days=k)).isoformat()] = None
+    else:
+        out = {}
+        d, end = max(date.fromisoformat(card["date_from"]), today), date.fromisoformat(card["date_to"])
+        while d <= end:
+            out[d.isoformat()] = None
+            d += timedelta(days=1)
+        ret = dict(out)
+    return {"out": {k: v for k, v in sorted(out.items()) if k >= t},
+            "ret": {k: v for k, v in sorted(ret.items()) if k >= t}}
 
 
-def best_roundtrips(prices, cfg, top=5):
+def passes(option, rule):
+    if not rule:
+        return True
+    dep, arr = minutes(option["dep"]), minutes(option["arr"])
+    if "arrive_by" in rule:
+        return arr >= dep and arr <= minutes(rule["arrive_by"])  # arr < dep 表示跨夜，隔天才到
+    if "depart_after" in rule:
+        return dep >= minutes(rule["depart_after"])
+    return True
+
+
+# ---------- 查價 ----------
+
+def run_queries(plan, cfg, search):
+    """plan: [(card, windows)]。同一天同一條航線只查一次，多張卡共用結果。"""
+    keys = []
+    for card, win in plan:
+        for direction in ("out", "ret"):
+            for day in win[direction]:
+                for o, d in routes_for(card, direction):
+                    if (day, o, d) not in keys:
+                        keys.append((day, o, d))
+    keys.sort()
+    results, failed = {}, set()
+    for day, o, d in keys:
+        try:
+            opts, url = search(day, o, d, cfg)
+            results[(day, o, d)] = (opts, url)
+            cheapest = min(opts, key=lambda x: x["price"]) if opts else None
+            print(f"{day} {o}→{d}: " + (f"{money(cheapest['price'])} {cheapest['airline']}" if cheapest else "沒有直飛"))
+        except Exception as e:
+            failed.add((day, o, d))
+            print(f"[錯誤] {day} {o}→{d}: {e}")
+        time.sleep(cfg.get("request_delay_seconds", 2))
+    return results, failed, len(keys)
+
+
+def pick_best(card, direction, day, rule, results):
+    """回傳 (符合時間條件最便宜的一班或 None, 這天是否有航線查詢失敗)"""
+    cands, any_failed = [], False
+    for key in ((day, o, d) for o, d in routes_for(card, direction)):
+        if key not in results:
+            any_failed = True
+            continue
+        opts, url = results[key]
+        cands += [{**op, "url": url} for op in opts if passes(op, rule)]
+    best = min(cands, key=lambda x: x["price"]) if cands else None
+    if best and rule:
+        best["rule"] = rule
+    return best, any_failed
+
+
+def roundtrips(card, prices, top=5):
     combos = []
-    lo, hi = cfg.get("roundtrip_min_nights", 3), cfg.get("roundtrip_max_nights", 7)
+    if card.get("type") == "event":
+        lo, hi = 0, 99
+    else:
+        lo, hi = card.get("nights_min", 3), card.get("nights_max", 7)
     for d_out, o in prices["out"].items():
         for d_ret, r in prices["ret"].items():
             nights = (date.fromisoformat(d_ret) - date.fromisoformat(d_out)).days
-            if lo <= nights <= hi:
+            if lo <= nights <= hi and nights >= 0:
                 combos.append({"out_date": d_out, "ret_date": d_ret, "nights": nights,
-                               "total": o["price"] + r["price"],
-                               "out": o, "ret": r})
+                               "total": o["price"] + r["price"], "out": o, "ret": r})
     combos.sort(key=lambda c: c["total"])
     return combos[:top]
 
 
 # ---------- 判斷要不要通知 ----------
 
-def find_alerts(prices, prev_latest, state, cfg):
+def find_alerts(card, prices, prev_prices, state, cfg):
     alerts = []
     drop_pct = cfg.get("alert_drop_percent", 10)
     for direction in ("out", "ret"):
-        threshold = cfg.get("alert_below_outbound" if direction == "out" else "alert_below_return")
-        prev_dir = prev_latest.get(direction, {})
+        threshold = card.get("alert_out" if direction == "out" else "alert_ret")
+        prev_dir = prev_prices.get(direction, {})
         for day, info in prices[direction].items():
-            key = f"{direction}|{day}"
+            if info.get("stale"):
+                continue
+            key = f"{card['id']}|{direction}|{day}"
             price = info["price"]
             prev = prev_dir.get(day, {}).get("price")
             last_alerted = state.get(key)
@@ -242,122 +377,161 @@ def find_alerts(prices, prev_latest, state, cfg):
     return alerts
 
 
-def format_flight(day, info):
-    stops = "直飛" if info["stops"] == 0 else f"轉機{info['stops']}次"
-    return (f"{fmt_date(day)} <b>{money(info['price'])}</b>\n"
-            f"   {info['airline']} {info['route']} {info['dep']}→{info['arr']} {stops}\n"
-            f"   <a href=\"{info['url']}\">到 Google Flights 看</a>")
+def card_title(card):
+    icon = "🎤" if card.get("type") == "event" else "📅"
+    if card.get("type") == "event":
+        shows = "、".join(f"{fmt_date(s['date'])} {s.get('time', '')}".strip() for s in card["shows"])
+        when = f"{city_name(card['city'])}｜{shows}"
+    else:
+        when = f"{city_name(card['city'])}｜{fmt_date(card['date_from'])}～{fmt_date(card['date_to'])}"
+    return f"{icon} <b>{esc(card.get('name') or city_name(card.get('city')))}</b>\n<i>{esc(when)}</i>"
 
 
-def format_summary(prices, roundtrips, title):
-    lines = [f"✈️ <b>{title}</b>"]
+def flight_line(day, info):
+    tag = ""
+    if info.get("rule", {}).get("arrive_by"):
+        tag = "｜當天到"
+    elif info.get("rule", {}).get("depart_after"):
+        tag = "｜散場當晚"
+    return (f"{fmt_date(day)} <a href=\"{info['url']}\"><b>{money(info['price'])}</b></a> "
+            f"{esc(info['airline'])} {info['route']} {info['dep']}→{info['arr']}{tag}")
+
+
+def card_summary(card, prices, rts):
+    lines = [card_title(card)]
     for direction in ("out", "ret"):
-        top = sorted(prices[direction].items(), key=lambda kv: kv[1]["price"])[:3]
-        lines.append(f"\n<b>{DIRECTION_NAME[direction]}</b> 最便宜 3 天：")
-        lines += [format_flight(d, i) for d, i in top] or ["   （目前查無資料）"]
-    if roundtrips:
-        lines.append("\n<b>最便宜來回組合</b>")
-        for c in roundtrips[:3]:
-            lines.append(f"{fmt_date(c['out_date'])} 去 → {fmt_date(c['ret_date'])} 回"
-                         f"（{c['nights']}晚）<b>{money(c['total'])}</b>")
-    page = os.environ.get("PAGE_URL")
-    if page:
-        lines.append(f"\n📈 <a href=\"{page}\">看完整價格表</a>")
+        items = sorted(prices[direction].items(), key=lambda kv: kv[1]["price"])
+        label = "去程" if direction == "out" else "回程"
+        lines.append(f"{label}最低：" + (flight_line(*items[0]) if items else "目前查無"))
+    if rts:
+        c = rts[0]
+        lines.append(f"來回最低：{fmt_date(c['out_date'])} 去 → {fmt_date(c['ret_date'])} 回"
+                     f"（{c['nights']}晚）<b>{money(c['total'])}</b>")
     return "\n".join(lines)
+
+
+def page_link():
+    page = os.environ.get("PAGE_URL")
+    return f"\n📈 <a href=\"{page}\">看完整價格表</a>" if page else ""
 
 
 # ---------- 主流程 ----------
 
-def main(search=search_cheapest, now=None):
-    cfg = load_json(ROOT / "config.json", {})
+def main(search=search_options, now=None):
+    cfg = migrate_config(load_json(ROOT / "config.json", {}))
     now = now or datetime.now(TZ)
     today = now.date()
     DATA.mkdir(exist_ok=True)
 
-    prev_latest = load_json(DATA / "latest.json", {})
-    history = load_json(DATA / "history.json", {})
-    state = load_json(DATA / "state.json", {})
-    first_run = not prev_latest.get("out") and not prev_latest.get("ret")
+    prev_latest, history, state = migrate_data(
+        load_json(DATA / "latest.json", {}), load_json(DATA / "history.json", {}), load_json(DATA / "state.json", {}))
+    prev_cards = {c["id"]: c for c in prev_latest.get("cards", [])}
 
-    if today > date.fromisoformat(cfg["date_to"]):
-        print("追蹤期間已結束，不再查詢。")
-        return
-
-    prices, total, failed = collect(cfg, today, search)
+    cards = [c for c in cfg.get("cards", []) if c.get("city") in CITIES]
+    plan = [(c, card_windows(c, today)) for c in cards if not card_ended(c, today)]
+    if not plan:
+        print("沒有進行中的追蹤卡，不查詢。")
+    results, failed, total = run_queries(plan, cfg, search)
     stamp = now.isoformat(timespec="minutes")
 
     # 全部失敗：可能被 Google 擋了，保留舊資料、通知一次
-    if total and failed == total:
+    if total and len(failed) == total:
         if not state.get("_blocked_notified"):
-            send_telegram("⚠️ 機票追蹤器這次完全查不到價格（可能被 Google 暫時擋下），會在下次排程自動重試。")
+            send_telegram("⚠️ 機票追蹤器這次完全查不到價格（可能被 Google 暫時擋下），下次排程會自動重試。")
             state["_blocked_notified"] = True
             save_json(DATA / "state.json", state)
         sys.exit(1)
     state.pop("_blocked_notified", None)
 
-    # 這次沒查到的日子，沿用上次的價格並標記 stale，避免一次查詢失敗就把網頁資料清空
-    stale = 0
-    for direction in ("out", "ret"):
-        for day, info in prev_latest.get(direction, {}).items():
-            if day not in prices[direction] and day >= today.isoformat() \
-                    and cfg["date_from"] <= day <= cfg["date_to"]:
-                prices[direction][day] = {**info, "stale": True}
-                stale += 1
-    if stale:
-        print(f"沿用上次價格：{stale} 天")
+    wins = {c["id"]: w for c, w in plan}
+    out_cards, alerts_msg, new_msg = [], [], []
+    for card in cards:
+        cid = card["id"]
+        entry = {**card, "status": "ended" if cid not in wins else "active",
+                 "out": {}, "ret": {}, "windows": {"out": [], "ret": []}, "roundtrips": []}
+        if cid not in wins:
+            out_cards.append(entry)
+            continue
+        win = wins[cid]
+        prev = prev_cards.get(cid, {})
+        prices, stale = {"out": {}, "ret": {}}, 0
+        for direction in ("out", "ret"):
+            entry["windows"][direction] = [{"day": d, "rule": r} for d, r in win[direction].items()]
+            for day, rule in win[direction].items():
+                best, any_failed = pick_best(card, direction, day, rule, results)
+                if best:
+                    prices[direction][day] = best
+                elif any_failed and day in prev.get(direction, {}):
+                    # 這天查詢失敗：沿用上次的價格並標記，避免網頁資料被清空
+                    prices[direction][day] = {**prev[direction][day], "stale": True}
+                    stale += 1
+        if stale:
+            print(f"{card.get('name')}：沿用上次價格 {stale} 天")
 
-    # 價格走勢：價格有變才記一筆（沿用的舊價格不記）
-    for direction in ("out", "ret"):
-        for day, info in prices[direction].items():
-            if info.get("stale"):
-                continue
-            series = history.setdefault(f"{direction}|{day}", [])
-            if not series or series[-1][1] != info["price"]:
-                series.append([stamp, info["price"]])
+        # 價格走勢：價格有變才記一筆（沿用的舊價格不記）
+        for direction in ("out", "ret"):
+            for day, info in prices[direction].items():
+                if info.get("stale"):
+                    continue
+                series = history.setdefault(f"{cid}|{direction}|{day}", [])
+                if not series or series[-1][1] != info["price"]:
+                    series.append([stamp, info["price"]])
 
-    roundtrips = best_roundtrips(prices, cfg)
+        rts = roundtrips(card, prices)
+        entry.update(prices)
+        entry["roundtrips"] = rts
+        out_cards.append(entry)
 
-    if first_run:
-        find_alerts(prices, {}, state, cfg)  # 記住目前狀態，第一次不連發一堆通知
-        send_telegram(format_summary(prices, roundtrips, "機票追蹤開始！目前價格"))
-        state["_last_summary"] = today.isoformat()
-    else:
-        alerts = find_alerts(prices, prev_latest, state, cfg)
+        if cid not in prev_cards:
+            find_alerts(card, prices, {}, state, cfg)  # 新卡片：記住目前狀態，不連發一堆通知，改發一則開始追蹤
+            if prices["out"] or prices["ret"]:
+                new_msg.append(card_summary(card, prices, rts))
+            continue
+        alerts = find_alerts(card, prices, prev, state, cfg)
         if alerts:
-            msg = ["🔔 <b>機票降價通知</b>"]
+            block = [card_title(card)]
             for direction in ("out", "ret"):
                 items = sorted([a for a in alerts if a[0] == direction], key=lambda a: a[2]["price"])
                 if not items:
                     continue
-                msg.append(f"\n<b>{DIRECTION_NAME[direction]}</b>")
-                for _, day, info, reason in items[:8]:
-                    msg.append(f"• {fmt_date(day)} <a href=\"{info['url']}\"><b>{money(info['price'])}</b></a> "
-                               f"{info['airline']} {info['route']} {info['dep']}（{reason}）")
-                if len(items) > 8:
-                    msg.append(f"…還有 {len(items) - 8} 筆")
-            if os.environ.get("PAGE_URL"):
-                msg.append(f"\n📈 <a href=\"{os.environ['PAGE_URL']}\">看完整價格表</a>")
-            send_telegram("\n".join(msg))
-        if now.hour >= cfg.get("daily_summary_hour", 9) and state.get("_last_summary") != today.isoformat():
-            send_telegram(format_summary(prices, roundtrips, f"{today.month}/{today.day} 每日機票摘要"))
-            state["_last_summary"] = today.isoformat()
+                block.append(f"<b>{dir_name(card, direction)}</b>")
+                for _, day, info, reason in items[:6]:
+                    block.append(f"• {flight_line(day, info)}（{reason}）")
+                if len(items) > 6:
+                    block.append(f"…還有 {len(items) - 6} 筆")
+            alerts_msg.append("\n".join(block))
+
+    if new_msg:
+        send_telegram("🆕 <b>開始追蹤</b>\n\n" + "\n\n".join(new_msg) + page_link())
+    if alerts_msg:
+        send_telegram("🔔 <b>機票降價通知</b>\n\n" + "\n\n".join(alerts_msg) + page_link())
+    active = [c for c in out_cards if c["status"] == "active" and (c["out"] or c["ret"])]
+    if active and now.hour >= cfg.get("daily_summary_hour", 9) and state.get("_last_summary") != today.isoformat():
+        if not new_msg or len(active) > len(new_msg):
+            send_telegram(f"✈️ <b>{today.month}/{today.day} 每日機票摘要</b>\n\n"
+                          + "\n\n".join(card_summary(c, c, c["roundtrips"]) for c in active) + page_link())
+        state["_last_summary"] = today.isoformat()
+
+    # 刪掉的卡片，走勢與通知紀錄一起清掉
+    ids = {c["id"] for c in cards}
+    history = {k: v for k, v in history.items() if k.split("|", 1)[0] in ids}
+    state = {k: v for k, v in state.items() if k.startswith("_") or k.split("|", 1)[0] in ids}
 
     save_json(DATA / "latest.json", {
+        "version": 2,
         "updated": stamp,
         "currency": cfg.get("currency", "TWD"),
-        "thresholds": {"out": cfg.get("alert_below_outbound"), "ret": cfg.get("alert_below_return")},
-        "date_from": cfg["date_from"], "date_to": cfg["date_to"],
-        "out": prices["out"], "ret": prices["ret"],
-        "roundtrips": roundtrips,
-        "checked": total, "failed": failed,
+        "max_stops": cfg.get("max_stops"),
+        "cards": out_cards,
+        "checked": total, "failed": len(failed),
     })
     save_json(DATA / "history.json", history)
     save_json(DATA / "state.json", state)
-    print(f"完成：查詢 {total} 次，失敗 {failed} 次。")
+    print(f"完成：查詢 {total} 次，失敗 {len(failed)} 次。")
 
 
 if __name__ == "__main__":
-    # 在 Windows 本機測試時，終端機編碼印不出 emoji 會當掉；GitHub（Linux）本來就沒問題
+    # 在 Windows 本機執行時，終端機編碼印不出 emoji 會當掉
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     main()

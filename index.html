@@ -3,23 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>台北 ↔ 首爾 機票價格追蹤</title>
+<title>機票追蹤</title>
 <style>
   :root{
     --bg:#f6f5f1; --card:#fff; --ink:#1d1d1b; --muted:#7a7a74; --line:#e6e4dd;
-    --accent:#1f5eff; --good:#0d8a5f; --good-bg:#dff4ea; --mid-bg:#fbf1d6; --high-bg:#fbe3df; --bad:#c2412d;
+    --accent:#1f5eff; --good:#0d8a5f; --good-bg:#dff4ea; --mid-bg:#fbf1d6; --high-bg:#fbe3df; --bad:#c2412d; --warn:#b7791f;
   }
   @media (prefers-color-scheme:dark){
     :root{ --bg:#141413; --card:#1f1f1d; --ink:#f1f0eb; --muted:#9b9a93; --line:#33322f;
-      --accent:#7aa2ff; --good:#5fd3a3; --good-bg:#16372a; --mid-bg:#3a321a; --high-bg:#41221d; --bad:#ff8b78; }
+      --accent:#7aa2ff; --good:#5fd3a3; --good-bg:#16372a; --mid-bg:#3a321a; --high-bg:#41221d; --bad:#ff8b78; --warn:#f5b342; }
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
   main{max-width:760px;margin:0 auto;padding:20px 14px 60px}
   h1{font-size:22px;margin:0 0 2px;letter-spacing:.5px}
+  h2{font-size:16px;margin:0 0 8px}
   .sub{color:var(--muted);font-size:13px}
+  .warn{color:var(--warn)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
-  .tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px;margin-top:16px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .head .btns{display:flex;gap:6px}
+  .gear{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+  .gear.add{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* 追蹤卡總覽 */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:16px}
+  .tile{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-width:0}
+  .tile.sel{border-color:var(--accent)}
+  .tile.ended{opacity:.5}
+  .tile .tt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .ts{font-size:12px;color:var(--muted);margin-top:1px}
+  .tile .tp{margin-top:6px;font-size:13px;color:var(--muted)}
+  .tile .tp b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;background:var(--bg);color:var(--muted);margin-left:4px;vertical-align:1px}
+  .badge.soon{background:var(--mid-bg);color:var(--ink)}
+
+  /* 卡片詳細 */
+  .vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .vhead h2{font-size:19px;margin:0}
+  .edit{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px;margin-top:14px}
   .tabs button{flex:1;border:0;background:transparent;color:var(--ink);padding:9px 4px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
   .tabs button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .stats{display:flex;gap:10px;margin-top:12px}
@@ -35,28 +58,42 @@
   .day.mid{background:var(--mid-bg)}
   .day.high{background:var(--high-bg)}
   .day.none{cursor:default;opacity:.45}
-.day.stale{opacity:.55} .day.stale .p::after{content:"*"}
-.warn{color:#f59e0b}
+  .day.stale{opacity:.55} .day.stale .p::after{content:"*"}
   .day.sel{border-color:var(--accent)}
   .day.best{position:relative}
   .day.best::after{content:"最低";position:absolute;top:-7px;right:-3px;background:var(--good);color:#fff;font-size:9px;padding:1px 4px;border-radius:6px}
   .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+  /* 場次卡：日期清單 */
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px}
+  .sec h2{margin:0}
+  .flt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 10px;border-radius:12px;cursor:pointer;border:2px solid transparent;margin:0 -10px}
+  .flt:hover{background:var(--bg)}
+  .flt.sel{border-color:var(--accent)}
+  .flt.none{cursor:default;opacity:.55}
+  .flt.none:hover{background:transparent}
+  .flt .fd{font-weight:700}
+  .flt small{color:var(--muted);display:block}
+  .flt .fp{font-weight:700;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .flt.low .fp{color:var(--good)}
+  .flt.cheapest .fp::before{content:"最低 ";font-size:11px;color:var(--good);font-weight:600}
+  .flt.stale .fp::after{content:"*"}
+  .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;background:var(--mid-bg);margin-left:4px;font-weight:600}
+
   .detail h3{margin:0 0 6px;font-size:17px}
   .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
   .row:last-child{border:0}
   .row span:first-child{color:var(--muted)}
   a.btn{display:inline-block;margin-top:10px;background:var(--accent);color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px}
   svg text{fill:var(--muted);font-size:10px}
-  h2{font-size:16px;margin:0 0 8px}
   .rt{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px}
   .rt:last-child{border:0}
   .rt .t{font-weight:700;font-size:16px;white-space:nowrap}
   .rt small{color:var(--muted)}
-  .empty{color:var(--muted);text-align:center;padding:30px 0}
+  .empty{color:var(--muted);text-align:center;padding:24px 0}
 
-  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .gear{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+  /* 設定面板 */
   .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:10}
   .sheet-bg.open{display:block}
   .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 18px 28px;max-width:560px;margin:0 auto;transform:translateY(105%);transition:transform .25s;z-index:11}
@@ -64,95 +101,53 @@
   .sheet h2{display:flex;justify-content:space-between;align-items:center}
   .x{border:0;background:var(--bg);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
   .field{padding:12px 0;border-bottom:1px solid var(--line)}
-  .field:last-of-type{border:0}
   .field label{display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
   .field .hint{font-size:12px;color:var(--muted);margin-top:2px}
   .val{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
   input[type=range]{width:100%;margin-top:10px;accent-color:var(--accent)}
-  .pair{display:flex;gap:8px;margin-top:8px}
-  .pair input{flex:1;min-width:0}
-  input[type=date],input[type=number],input[type=password]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+  .pair{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .pair > *{flex:1;min-width:0}
+  .pair .rm{flex:0 0 36px}
+  input[type=date],input[type=time],input[type=number],input[type=password],input[type=text],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+  .field label.chk{display:flex;justify-content:flex-start;gap:8px;align-items:flex-start;margin-top:10px;font-weight:400;font-size:14px;cursor:pointer}
+  .chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
+  .seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--ink);padding:8px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .mini{border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:10px;padding:7px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;width:100%;margin-top:8px}
+  .rm{border:0;background:var(--bg);color:var(--muted);border-radius:10px;height:38px;font-size:16px;cursor:pointer}
   .switch{width:46px;height:28px;accent-color:var(--accent)}
   .primary{width:100%;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:13px;border-radius:12px;margin-top:14px;cursor:pointer}
   .secondary{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:11px;border-radius:12px;margin-top:8px;cursor:pointer}
+  .danger{color:var(--bad)}
   .primary:disabled,.secondary:disabled{opacity:.5}
   .msg{margin-top:10px;font-size:14px;text-align:center;min-height:20px}
   .msg.ok{color:var(--good)} .msg.err{color:var(--bad)}
   details{margin-top:10px;font-size:13px;color:var(--muted)}
   details ol{padding-left:20px;margin:6px 0}
   details li{margin:3px 0}
-  .keybox{background:var(--bg);border-radius:12px;padding:12px;margin-top:6px}
+  .keybox{background:var(--bg);border-radius:12px;padding:12px;margin-top:12px}
   .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
 <main>
   <div class="head">
-    <div><h1>✈️ 台北 ↔ 首爾 機票追蹤</h1>
+    <div><h1>✈️ 機票追蹤</h1>
     <div class="sub" id="meta">載入中…</div></div>
-    <button class="gear" id="openSettings">⚙️ 設定</button>
-  </div>
-
-  <div class="tabs">
-    <button data-dir="out" class="on">去程 台北→首爾</button>
-    <button data-dir="ret">回程 首爾→台北</button>
-  </div>
-
-  <div class="stats" id="stats"></div>
-
-  <div class="card">
-    <div class="cal" id="cal"></div>
-    <div class="legend">
-      <span><i style="background:var(--good-bg)"></i>低於通知門檻</span>
-      <span><i style="background:var(--mid-bg)"></i>普通</span>
-      <span><i style="background:var(--high-bg)"></i>偏貴</span>
-      <span>點日期看走勢</span>
+    <div class="btns">
+      <button class="gear add" id="addCard">＋ 新增</button>
+      <button class="gear" id="openGlobal" aria-label="設定">⚙️</button>
     </div>
   </div>
-
-  <div class="card detail" id="detail"><div class="empty">點上面任一天看詳細資訊與價格走勢</div></div>
-
-  <div class="card">
-    <h2>最便宜來回組合</h2>
-    <div id="rts"></div>
-  </div>
+  <div class="tiles" id="tiles"></div>
+  <div id="view"></div>
 </main>
 
 <div class="sheet-bg" id="sheetBg"></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="追蹤設定">
-  <h2>⚙️ 追蹤設定 <button class="x" id="closeSettings" aria-label="關閉">×</button></h2>
-
-  <div class="field">
-    <label>去程通知門檻 <span class="val" id="v_out"></span></label>
-    <div class="hint">台北→首爾單程低於這個價格就推播 TG</div>
-    <input type="range" id="s_out" min="1000" max="10000" step="100">
-  </div>
-  <div class="field">
-    <label>回程通知門檻 <span class="val" id="v_ret"></span></label>
-    <div class="hint">首爾→台北單程低於這個價格就推播 TG</div>
-    <input type="range" id="s_ret" min="1000" max="10000" step="100">
-  </div>
-  <div class="field">
-    <label>大跌也通知 <span class="val" id="v_drop"></span></label>
-    <div class="hint">某天的價格比上次查到的降超過這個幅度，也會通知</div>
-    <input type="range" id="s_drop" min="5" max="50" step="5">
-  </div>
-  <div class="field">
-    <label>只看直飛 <input type="checkbox" class="switch" id="s_direct"></label>
-    <div class="hint">關掉的話會一起比轉一次機的航班</div>
-  </div>
-  <div class="field">
-    <label>出發日期範圍</label>
-    <div class="pair"><input type="date" id="s_from"><input type="date" id="s_to"></div>
-  </div>
-  <div class="field">
-    <label>來回組合：待幾晚 <span class="val" id="v_nights"></span></label>
-    <div class="pair">
-      <input type="number" id="s_nmin" min="1" max="30" inputmode="numeric">
-      <input type="number" id="s_nmax" min="1" max="30" inputmode="numeric">
-    </div>
-  </div>
-
+<div class="sheet" id="sheet" role="dialog">
+  <h2><span id="sheetTitle"></span> <button class="x" id="closeSheet" aria-label="關閉">×</button></h2>
+  <div id="sheetBody"></div>
   <div class="keybox" id="keybox" hidden>
     <b>第一次儲存需要「GitHub 鑰匙」</b>
     <div class="hint" style="font-size:13px;color:var(--muted);margin:4px 0 8px">只要設定一次，會記在這台手機／電腦的瀏覽器裡。</div>
@@ -164,97 +159,276 @@
         <li><b>Token name</b> 隨便填，例如「機票設定」</li>
         <li><b>Expiration</b> 選 90 days 或更久</li>
         <li><b>Repository access</b> 選「Only select repositories」，再選 <b id="repoName">flight-price-tracker</b></li>
-        <li><b>Permissions</b> → 按「Add permissions」，加入 <b>Contents</b> 和 <b>Actions</b>，兩個都改成 <b>Read and write</b></li>
+        <li><b>Permissions</b> → 按「Add permissions」，加入 <b>Contents</b>，改成 <b>Read and write</b></li>
         <li>拉到最下面按 <b>Generate token</b>，複製那串 <code>github_pat_…</code> 貼到上面</li>
       </ol>
     </details>
   </div>
-
-  <button class="primary" id="save">儲存設定</button>
-  <button class="secondary" id="runNow">🔄 立即重新查價</button>
+  <div id="sheetActions"></div>
   <div class="msg" id="msg"></div>
   <div style="text-align:center;margin-top:6px"><button class="linkbtn" id="forgetKey" hidden>清除這台裝置記住的鑰匙</button></div>
 </div>
 
 <script>
+/* ---------- 共用 ---------- */
+// 跟 tracker.py 的 CITIES 同一份：城市 → 從台北出發的直飛航線
+const CITIES = {
+  SEL:{name:"首爾", country:"韓國", routes:[["TPE","ICN"],["TSA","GMP"]]},
+  PUS:{name:"釜山", country:"韓國", routes:[["TPE","PUS"]]},
+  TYO:{name:"東京", country:"日本", routes:[["TPE","NRT"],["TPE","HND"],["TSA","HND"]]},
+  OSA:{name:"大阪", country:"日本", routes:[["TPE","KIX"]]},
+  NGO:{name:"名古屋", country:"日本", routes:[["TPE","NGO"]]},
+  FUK:{name:"福岡", country:"日本", routes:[["TPE","FUK"]]},
+  SPK:{name:"札幌", country:"日本", routes:[["TPE","CTS"]]},
+  BKK:{name:"曼谷", country:"泰國", routes:[["TPE","BKK"],["TPE","DMK"]]},
+};
+const MAX_CARDS = 6;
+const $ = id => document.getElementById(id);
 const money = n => "NT$" + Number(n).toLocaleString("en-US");
 const DOW = "日一二三四五六";
-let latest = null, history = {}, dir = "out", selected = null;
-
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cityName = c => CITIES[c]?.name || c;
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayIso = () => isoOf(new Date());
 function fmtDate(iso){ const d = new Date(iso + "T00:00:00"); return `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}）`; }
+function daysUntil(iso){ return Math.round((new Date(iso + "T00:00:00") - new Date(todayIso() + "T00:00:00")) / 86400000); }
+const showsOf = c => [...(c.shows || [])].sort((a,b) => a.date < b.date ? -1 : 1);
 
+let latest = null, history = {}, pubCfg = null;
+let cards = [];                 // 畫面用：設定 + 最新資料合在一起
+let selId = null, dir = "out", selDay = null;
+
+/* ---------- 舊版格式轉換（第一次查價前的資料） ---------- */
+function migrateCfg(cfg){
+  if(!cfg || cfg.cards) return cfg;
+  const keep = {};
+  ["currency","adults","max_stops","alert_drop_percent","daily_summary_hour","request_delay_seconds","region","local_interval_hours"]
+    .forEach(k => { if(k in cfg) keep[k] = cfg[k]; });
+  return {...keep, cards: cfg.date_from ? [{id:"c1", type:"range", name:"台北⇄首爾", city:"SEL",
+    date_from:cfg.date_from, date_to:cfg.date_to,
+    nights_min:cfg.roundtrip_min_nights ?? 3, nights_max:cfg.roundtrip_max_nights ?? 7,
+    alert_out:cfg.alert_below_outbound, alert_ret:cfg.alert_below_return}] : []};
+}
+function migrateLatest(l, h){
+  if(!l || l.cards) return [l, h];
+  const nh = {}; Object.entries(h || {}).forEach(([k,v]) => nh[k.split("|").length >= 3 ? k : "c1|" + k] = v);
+  return [{...l, cards:[{id:"c1", out:l.out || {}, ret:l.ret || {}, roundtrips:l.roundtrips || [], status:"active", legacy:true}]}, nh];
+}
+
+/* ---------- 載入 ---------- */
 async function load(){
   const bust = "?t=" + Date.now();
-  try{
-    latest = await (await fetch("data/latest.json" + bust)).json();
-    history = await (await fetch("data/history.json" + bust)).json();
-  }catch(e){
-    document.getElementById("meta").textContent = "還沒有資料：第一次排程跑完後就會出現。";
-    return;
+  const get = async p => { try{ const r = await fetch(p + bust); return r.ok ? await r.json() : null; }catch(e){ return null; } };
+  const [l, h, c] = await Promise.all([get("data/latest.json"), get("data/history.json"), get("config.json")]);
+  [latest, history] = migrateLatest(l, h || {});
+  pubCfg = migrateCfg(c);
+  merge();
+  renderMeta();
+  if(!selId || !cards.find(x => x.id === selId)){
+    selId = (cards.find(x => x.status !== "ended") || cards[0])?.id || null;
   }
+  render();
+}
+
+function merge(){
+  const data = Object.fromEntries((latest?.cards || []).map(x => [x.id, x]));
+  const src = pubCfg?.cards || latest?.cards || [];
+  cards = src.map(cfgCard => {
+    const d = data[cfgCard.id];
+    const ended = cfgCard.type === "event"
+      ? !showsOf(cfgCard).length || showsOf(cfgCard).at(-1).date < todayIso()
+      : !cfgCard.date_to || cfgCard.date_to < todayIso();
+    // 設定改過、資料還沒重新查：data 仍可顯示，但標記等待中
+    const pending = !d || (!d.legacy && JSON.stringify(cfgSig(cfgCard)) !== JSON.stringify(cfgSig(d)));
+    return {...cfgCard, out:d?.out || {}, ret:d?.ret || {}, roundtrips:d?.roundtrips || [],
+            windows:d?.windows, status: ended ? "ended" : "active", hasData: !!d, pending};
+  });
+}
+function cfgSig(c){
+  return c.type === "event"
+    ? [c.city, c.shows, c.arrive_days, c.same_day, c.return_days, c.same_night]
+    : [c.city, c.date_from, c.date_to, c.nights_min, c.nights_max];
+}
+
+function renderMeta(){
+  if(!latest){ $("meta").textContent = "還沒有資料：第一次查價完成後就會出現。"; return; }
   const u = new Date(latest.updated);
   const failNote = latest.failed
     ? `｜<span class="warn">⚠️ 本次 ${latest.failed}/${latest.checked} 筆查詢失敗，標 * 的是沿用上次的價格</span>` : "";
   const hoursAgo = (Date.now() - u.getTime()) / 3600000;
   const oldNote = hoursAgo > 6
     ? `｜<span class="warn">⏸ 已 ${Math.floor(hoursAgo)} 小時沒更新（查價電腦可能沒開機）</span>` : "";
-  document.getElementById("meta").innerHTML =
-    `最後更新 ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,"0")}:${String(u.getMinutes()).padStart(2,"0")}｜單程、1 位成人｜電腦開機時每 4 小時更新${failNote}${oldNote}`;
-  render();
+  $("meta").innerHTML =
+    `最後更新 ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,"0")}:${String(u.getMinutes()).padStart(2,"0")}｜單程、1 位成人${(latest.max_stops ?? 0) === 0 ? "、直飛" : ""}${failNote}${oldNote}`;
 }
 
+/* ---------- 總覽 ---------- */
+function cardWhen(c){
+  if(c.type === "event"){
+    const s = showsOf(c);
+    if(!s.length) return cityName(c.city);
+    const first = s[0], more = s.length > 1 ? ` 等 ${s.length} 場` : "";
+    return `${cityName(c.city)}｜${fmtDate(first.date)}${first.time ? " " + first.time : ""}${more}`;
+  }
+  return `${cityName(c.city)}｜${fmtDate(c.date_from)}～${fmtDate(c.date_to)}`;
+}
 function render(){
-  const data = latest[dir] || {};
-  const prices = Object.values(data).map(x => x.price);
-  const th = latest.thresholds?.[dir];
-  const min = Math.min(...prices), max = Math.max(...prices);
-  const sorted = [...prices].sort((a,b)=>a-b);
-  const median = sorted[Math.floor(sorted.length/2)];
-  const bestDay = Object.keys(data).find(k => data[k].price === min);
+  const tiles = cards.map(c => {
+    const icon = c.type === "event" ? "🎤" : "📅";
+    let badge = "";
+    if(c.status === "ended") badge = '<span class="badge">已結束</span>';
+    else if(c.type === "event"){
+      const n = daysUntil(showsOf(c)[0].date);
+      badge = `<span class="badge ${n <= 14 ? "soon" : ""}">${n > 0 ? `還有 ${n} 天` : "今天"}</span>`;
+    }
+    let price;
+    if(c.status === "ended") price = "不再查價";
+    else if(!c.hasData || c.pending) price = "⏳ 等待查價（電腦開著的話約 15～30 分鐘）";
+    else if(c.roundtrips[0]) price = `來回最低 <b>${money(c.roundtrips[0].total)}</b>`;
+    else price = "目前查無符合的航班";
+    return `<div class="tile ${c.id === selId ? "sel" : ""} ${c.status === "ended" ? "ended" : ""}" data-id="${esc(c.id)}">
+      <div class="tt">${icon} ${esc(c.name || cityName(c.city))}</div>
+      <div class="ts">${esc(cardWhen(c))}${badge}</div>
+      <div class="tp">${price}</div></div>`;
+  }).join("");
+  $("tiles").innerHTML = tiles || '<div class="card empty" style="grid-column:1/-1">還沒有追蹤卡，按右上角「＋ 新增」開始</div>';
+  $("tiles").querySelectorAll(".tile").forEach(el => el.onclick = () => { selId = el.dataset.id; selDay = null; dir = "out"; render(); });
+  renderView();
+}
 
-  document.getElementById("stats").innerHTML = prices.length ? `
-    <div class="stat"><span>本月最低</span><b>${money(min)}</b><span>${fmtDate(bestDay)}</span></div>
+/* ---------- 單張卡 ---------- */
+const curCard = () => cards.find(c => c.id === selId);
+const dirLabel = (c, d) => d === "out" ? `去程 台北→${cityName(c.city)}` : `回程 ${cityName(c.city)}→台北`;
+const threshold = (c, d) => c[d === "out" ? "alert_out" : "alert_ret"];
+
+function renderView(){
+  const c = curCard(), v = $("view");
+  if(!c){ v.innerHTML = ""; return; }
+  const head = `<div class="card"><div class="vhead">
+      <div><h2>${c.type === "event" ? "🎤" : "📅"} ${esc(c.name || cityName(c.city))}</h2>
+      <div class="sub">${c.type === "event"
+        ? showsOf(c).map(s => `${fmtDate(s.date)} ${s.time || ""}`).join("、") + `｜${cityName(c.city)}`
+        : `${fmtDate(c.date_from)}～${fmtDate(c.date_to)}｜${cityName(c.city)}｜來回 ${c.nights_min}–${c.nights_max} 晚`}</div>
+      ${c.pending && c.status !== "ended" ? '<div class="sub warn">⏳ 設定剛改過，等電腦下次查價後更新（下面是舊資料或還沒有資料）</div>' : ""}</div>
+      <button class="edit" id="editCard">✏️ 編輯</button></div></div>`;
+  v.innerHTML = head + (c.type === "event" ? eventBody(c) : rangeBody(c));
+  $("editCard").onclick = () => openEditor(c.id);
+  if(c.type === "event") bindEvent(c); else bindRange(c);
+  renderDetail(c);
+}
+
+/* 📅 日期區間卡：月曆 */
+function rangeBody(c){
+  return `<div class="tabs">
+      <button data-dir="out" class="${dir === "out" ? "on" : ""}">${dirLabel(c, "out")}</button>
+      <button data-dir="ret" class="${dir === "ret" ? "on" : ""}">${dirLabel(c, "ret")}</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="card"><div class="cal" id="cal"></div>
+      <div class="legend"><span><i style="background:var(--good-bg)"></i>低於通知門檻</span>
+      <span><i style="background:var(--mid-bg)"></i>普通</span><span><i style="background:var(--high-bg)"></i>偏貴</span><span>點日期看走勢</span></div></div>
+    <div class="card detail" id="detail"></div>
+    <div class="card"><h2>最便宜來回組合</h2><div id="rts"></div></div>`;
+}
+function bindRange(c){
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { dir = b.dataset.dir; selDay = null; renderView(); });
+  const data = c[dir] || {};
+  const prices = Object.values(data).map(x => x.price);
+  const th = threshold(c, dir);
+  const min = Math.min(...prices);
+  const sorted = [...prices].sort((a,b) => a-b), median = sorted[Math.floor(sorted.length/2)];
+  const bestDay = Object.keys(data).find(k => data[k].price === min);
+  $("stats").innerHTML = prices.length ? `
+    <div class="stat"><span>最低</span><b>${money(min)}</b><span>${fmtDate(bestDay)}</span></div>
     <div class="stat"><span>中位數</span><b>${money(median)}</b><span>&nbsp;</span></div>
     <div class="stat"><span>通知門檻</span><b>${th ? money(th) : "—"}</b><span>低於就推播 TG</span></div>` : "";
-
-  // 月曆
-  const cal = document.getElementById("cal");
   let html = [...DOW].map(d => `<div class="dow">${d}</div>`).join("");
-  const start = new Date(latest.date_from + "T00:00:00"), end = new Date(latest.date_to + "T00:00:00");
-  for(let i=0;i<start.getDay();i++) html += "<div></div>";
-  for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
-    const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    const info = data[iso];
+  const start = new Date(c.date_from + "T00:00:00"), end = new Date(c.date_to + "T00:00:00");
+  for(let i = 0; i < start.getDay(); i++) html += "<div></div>";
+  for(let d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
+    const iso = isoOf(d), info = data[iso];
     let cls = "none";
     if(info){
       cls = (th && info.price < th) ? "low" : (info.price <= median ? "mid" : "high");
       if(info.price === min) cls += " best";
       if(info.stale) cls += " stale";
     }
-    if(iso === selected) cls += " sel";
+    if(iso === selDay) cls += " sel";
     html += `<div class="day ${cls}" data-iso="${iso}"><div class="d">${d.getDate()}</div><div class="p">${info ? (info.price/1000).toFixed(1)+"k" : "—"}</div></div>`;
   }
-  cal.innerHTML = html;
-  cal.querySelectorAll(".day:not(.none)").forEach(el => el.onclick = () => { selected = el.dataset.iso; render(); });
-
-  renderDetail();
-  renderRoundtrips();
+  $("cal").innerHTML = html;
+  $("cal").querySelectorAll(".day:not(.none)").forEach(el => el.onclick = () => { selDay = el.dataset.iso; renderView(); });
+  renderRoundtrips(c);
 }
 
-function renderDetail(){
-  const box = document.getElementById("detail");
-  const info = selected && latest[dir][selected];
-  if(!info){ box.innerHTML = '<div class="empty">點上面任一天看詳細資訊與價格走勢</div>'; return; }
-  const series = history[`${dir}|${selected}`] || [];
+/* 🎤 場次卡：去回程日期清單 */
+function windowsOf(c){
+  if(c.windows && !c.pending) return c.windows;
+  // 還沒查價：依設定先列出會查的日子
+  const s = showsOf(c); if(!s.length) return {out:[], ret:[]};
+  const add = (iso, n) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return isoOf(d); };
+  const hm = m => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+  const mins = t => { const [h,m] = (t || "0:0").split(":").map(Number); return h*60+m; };
+  const out = [], ret = [];
+  for(let k = (c.arrive_days || 2); k >= 1; k--) out.push({day:add(s[0].date, -k), rule:null});
+  if(c.same_day && s[0].time && mins(s[0].time) - 240 > 0) out.push({day:s[0].date, rule:{arrive_by:hm(mins(s[0].time) - 240)}});
+  const last = s.at(-1);
+  if(c.same_night && last.time && mins(last.time) + 300 < 1440) ret.push({day:last.date, rule:{depart_after:hm(mins(last.time) + 300)}});
+  for(let k = 1; k <= (c.return_days || 2); k++) ret.push({day:add(last.date, k), rule:null});
+  const t = todayIso();
+  return {out: out.filter(w => w.day >= t), ret: ret.filter(w => w.day >= t)};
+}
+function ruleTag(rule){
+  if(rule?.arrive_by) return `<span class="tag">當天到・${rule.arrive_by} 前落地</span>`;
+  if(rule?.depart_after) return `<span class="tag">散場當晚・${rule.depart_after} 後起飛</span>`;
+  return "";
+}
+function eventBody(c){
+  const w = windowsOf(c);
+  const section = d => {
+    const data = c[d] || {}, th = threshold(c, d);
+    const vals = Object.values(data).map(x => x.price), min = Math.min(...vals);
+    const rows = (w[d] || []).map(({day, rule}) => {
+      const info = c.pending ? null : data[day];
+      const cls = ["flt", info ? "" : "none", info && th && info.price < th ? "low" : "",
+        info && info.price === min && vals.length > 1 ? "cheapest" : "", info?.stale ? "stale" : "",
+        selDay === day && dir === d ? "sel" : ""].join(" ");
+      const desc = info
+        ? `${esc(info.airline)}｜${info.route}｜${info.dep} → ${info.arr}`
+        : (c.hasData && !c.pending ? "沒有符合條件的直飛航班" : "等待查價");
+      return `<div class="${cls}" data-dir="${d}" data-day="${day}">
+        <div><span class="fd">${fmtDate(day)}</span>${ruleTag(rule)}<small>${desc}</small></div>
+        <div class="fp">${info ? money(info.price) : "—"}</div></div>`;
+    }).join("") || '<div class="empty">追蹤的日子都過了</div>';
+    return `<div class="card"><div class="sec"><h2>${dirLabel(c, d)}</h2>
+      <span class="sub">門檻 ${th ? money(th) : "—"}</span></div>${rows}</div>`;
+  };
+  return section("out") + section("ret") +
+    `<div class="card detail" id="detail"></div>
+     <div class="card"><h2>來回組合（由便宜到貴）</h2><div id="rts"></div></div>`;
+}
+function bindEvent(c){
+  document.querySelectorAll(".flt:not(.none)").forEach(el => el.onclick = () => {
+    dir = el.dataset.dir; selDay = el.dataset.day; renderView();
+    $("detail").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+  renderRoundtrips(c);
+}
+
+function renderDetail(c){
+  const box = $("detail"); if(!box) return;
+  const info = selDay && !c.pending && c[dir]?.[selDay];
+  if(!info){ box.innerHTML = `<div class="empty">點上面任一${c.type === "event" ? "列" : "天"}看詳細資訊與價格走勢</div>`; return; }
+  const series = history[`${c.id}|${dir}|${selDay}`] || [];
   box.innerHTML = `
-    <h3>${fmtDate(selected)} ${dir==="out"?"去程":"回程"} 最便宜：${money(info.price)}</h3>
-    ${info.stale ? '<div class="sub warn">這次沒查到，顯示的是上次的價格</div>' : ''}
-    <div class="row"><span>航空公司</span><span>${info.airline}</span></div>
+    <h3>${fmtDate(selDay)} ${dir === "out" ? "去程" : "回程"} 最便宜：${money(info.price)}</h3>
+    ${info.stale ? '<div class="sub warn">這次沒查到，顯示的是上次的價格</div>' : ""}
+    ${info.rule ? `<div class="sub">${ruleTag(info.rule)}</div>` : ""}
+    <div class="row"><span>航空公司</span><span>${esc(info.airline)}</span></div>
     <div class="row"><span>航線</span><span>${info.route}</span></div>
     <div class="row"><span>時間</span><span>${info.dep} → ${info.arr}</span></div>
     <div class="row"><span>轉機</span><span>${info.stops ? info.stops + " 次" : "直飛"}</span></div>
     ${chart(series)}
-    <a class="btn" href="${info.url}" target="_blank" rel="noopener">到 Google Flights 訂票 →</a>`;
+    <a class="btn" href="${esc(info.url)}" target="_blank" rel="noopener">到 Google Flights 訂票 →</a>`;
 }
 
 function chart(series){
@@ -277,29 +451,23 @@ function chart(series){
   </svg>`;
 }
 
-function renderRoundtrips(){
-  const list = latest.roundtrips || [];
-  document.getElementById("rts").innerHTML = list.length ? list.map(c => `
+function renderRoundtrips(c){
+  const list = c.pending ? [] : (c.roundtrips || []);
+  $("rts").innerHTML = list.length ? list.map(r => `
     <div class="rt">
-      <div><b>${fmtDate(c.out_date)} 去 → ${fmtDate(c.ret_date)} 回</b><br>
-        <small>${c.nights} 晚｜去 ${c.out.airline} ${c.out.dep}｜回 ${c.ret.airline} ${c.ret.dep}</small></div>
-      <div class="t">${money(c.total)}</div>
+      <div><b>${fmtDate(r.out_date)} 去 → ${fmtDate(r.ret_date)} 回</b><br>
+        <small>${r.nights} 晚｜去 ${esc(r.out.airline)} ${r.out.dep}｜回 ${esc(r.ret.airline)} ${r.ret.dep}</small></div>
+      <div class="t">${money(r.total)}</div>
     </div>`).join("") : '<div class="empty">暫無資料</div>';
 }
 
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("on"));
-  b.classList.add("on"); dir = b.dataset.dir; render();
-});
-/* ---------- 設定面板 ---------- */
+/* ---------- GitHub 存取 ---------- */
 const REPO = (() => {
   const host = location.hostname, seg = location.pathname.split("/").filter(Boolean)[0];
   if(host.endsWith(".github.io") && seg) return `${host.split(".")[0]}/${seg}`;
   return "duan0814-blip/flight-price-tracker";
 })();
 const API = `https://api.github.com/repos/${REPO}`;
-const $ = id => document.getElementById(id);
-let cfg = null, cfgSha = null;
 const getKey = () => { try{ return localStorage.getItem("gh_key") || ""; }catch(e){ return ""; } };
 const setKey = k => { try{ k ? localStorage.setItem("gh_key", k) : localStorage.removeItem("gh_key"); }catch(e){} };
 const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")), c => c.charCodeAt(0)));
@@ -308,100 +476,245 @@ function gh(path, opts={}){
   return fetch(API + path, {...opts, headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer " + getKey(), ...(opts.headers||{})}});
 }
 function say(text, kind=""){ const m = $("msg"); m.textContent = text; m.className = "msg " + kind; }
-
-async function loadConfig(){
-  if(getKey()){
-    const r = await gh("/contents/config.json");
-    if(r.ok){ const j = await r.json(); cfgSha = j.sha; return JSON.parse(fromB64(j.content)); }
-  }
-  return await (await fetch("config.json?t=" + Date.now())).json();
+function explain(status){
+  if(status === 401) return "鑰匙無效或已過期，請重新產生一把";
+  if(status === 403 || status === 404) return "鑰匙權限不夠：請確認有選到這個 repo，且 Contents 是 Read and write";
+  if(status === 409) return "設定剛好同時被改過，請再按一次儲存";
+  return "儲存失敗（錯誤 " + status + "），請稍後再試";
 }
-
-function fillForm(){
-  $("s_out").value = cfg.alert_below_outbound; $("s_ret").value = cfg.alert_below_return;
-  $("s_drop").value = cfg.alert_drop_percent; $("s_direct").checked = cfg.max_stops === 0;
-  $("s_from").value = cfg.date_from; $("s_to").value = cfg.date_to;
-  $("s_nmin").value = cfg.roundtrip_min_nights; $("s_nmax").value = cfg.roundtrip_max_nights;
-  updateLabels();
-}
-function updateLabels(){
-  $("v_out").textContent = money($("s_out").value); $("v_ret").textContent = money($("s_ret").value);
-  $("v_drop").textContent = $("s_drop").value + "%";
-  $("v_nights").textContent = `${$("s_nmin").value}–${$("s_nmax").value} 晚`;
-}
-["s_out","s_ret","s_drop","s_nmin","s_nmax"].forEach(id => $(id).addEventListener("input", updateLabels));
-
 function refreshKeyUI(){
   const has = !!getKey();
   $("keybox").hidden = has; $("forgetKey").hidden = !has;
   $("repoName").textContent = REPO.split("/")[1];
 }
-
-async function openSettings(){
-  $("sheet").classList.add("open"); $("sheetBg").classList.add("open");
-  refreshKeyUI(); say("讀取目前設定…");
-  try{ cfg = await loadConfig(); fillForm(); say(""); }
-  catch(e){ say("讀不到設定檔，請稍後再試", "err"); }
-}
-function closeSettings(){ $("sheet").classList.remove("open"); $("sheetBg").classList.remove("open"); }
-$("openSettings").onclick = openSettings; $("closeSettings").onclick = closeSettings; $("sheetBg").onclick = closeSettings;
-
 function ensureKey(){
   const typed = $("s_token").value.trim();
   if(typed) setKey(typed);
   if(!getKey()){ $("keybox").hidden = false; say("請先貼上 GitHub 鑰匙（下方有教學）", "err"); return false; }
   return true;
 }
-function explain(status){
-  if(status === 401) return "鑰匙無效或已過期，請重新產生一把";
-  if(status === 403 || status === 404) return "鑰匙權限不夠：請確認有選到這個 repo，且 Contents、Actions 都是 Read and write";
-  return "儲存失敗（錯誤 " + status + "），請稍後再試";
+// 讀最新設定 → 交給 change() 修改 → 寫回。回傳新設定或 null
+async function updateConfig(change, message){
+  const cur = await gh("/contents/config.json");
+  if(!cur.ok){ say(explain(cur.status), "err"); if(cur.status === 401){ setKey(""); refreshKeyUI(); } return null; }
+  const j = await cur.json();
+  const next = change(migrateCfg(JSON.parse(fromB64(j.content))));
+  if(!next) return null;
+  delete next._說明;
+  const r = await gh("/contents/config.json", {method:"PUT", body: JSON.stringify({
+    message, content: toB64(JSON.stringify(next, null, 2) + "\n"), sha: j.sha})});
+  if(!r.ok){ say(explain(r.status), "err"); return null; }
+  return next;
 }
 
-$("save").onclick = async () => {
-  if(!ensureKey()) return;
-  const nmin = +$("s_nmin").value, nmax = +$("s_nmax").value;
-  if($("s_from").value > $("s_to").value){ say("開始日期不能晚於結束日期", "err"); return; }
-  if(nmin > nmax){ say("待幾晚：左邊要小於等於右邊", "err"); return; }
-  $("save").disabled = true; say("儲存中…");
-  try{
-    const cur = await gh("/contents/config.json");
-    if(!cur.ok){ say(explain(cur.status), "err"); if(cur.status===401) { setKey(""); refreshKeyUI(); } return; }
-    const j = await cur.json();
-    const next = {...JSON.parse(fromB64(j.content)),
-      alert_below_outbound: +$("s_out").value, alert_below_return: +$("s_ret").value,
-      alert_drop_percent: +$("s_drop").value, max_stops: $("s_direct").checked ? 0 : 1,
-      date_from: $("s_from").value, date_to: $("s_to").value,
-      roundtrip_min_nights: nmin, roundtrip_max_nights: nmax};
-    const r = await gh("/contents/config.json", {method:"PUT", body: JSON.stringify({
-      message: "從網頁更新追蹤設定", content: toB64(JSON.stringify(next, null, 2) + "\n"), sha: j.sha})});
-    if(!r.ok){ say(explain(r.status), "err"); return; }
-    cfg = next; refreshKeyUI();
-    if(latest){ latest.thresholds = {out: next.alert_below_outbound, ret: next.alert_below_return}; render(); }
-    say("✅ 已儲存！下次查價會套用，想馬上套用可以按「立即重新查價」", "ok");
-  }catch(e){ say("網路錯誤，請稍後再試", "err"); }
-  finally{ $("save").disabled = false; }
-};
+/* ---------- 面板 ---------- */
+function openSheet(title){
+  $("sheetTitle").textContent = title; say("");
+  $("sheet").classList.add("open"); $("sheetBg").classList.add("open");
+  refreshKeyUI(); $("sheet").scrollTop = 0;
+}
+function closeSheet(){ $("sheet").classList.remove("open"); $("sheetBg").classList.remove("open"); }
+$("closeSheet").onclick = closeSheet; $("sheetBg").onclick = closeSheet;
+$("forgetKey").onclick = () => { setKey(""); refreshKeyUI(); say("已清除這台裝置上的鑰匙"); };
 
-$("runNow").onclick = async () => {
+const cityOptions = sel => ["韓國","日本","泰國"].map(country =>
+  `<optgroup label="${country}">${Object.entries(CITIES).filter(([,v]) => v.country === country)
+    .map(([k,v]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${v.name}（${[...new Set(v.routes.map(r => r[1]))].join("／")}）</option>`).join("")}</optgroup>`).join("");
+
+/* 新增／編輯追蹤卡 */
+let draft = null;
+function openEditor(id){
+  const src = id ? (pubCfg?.cards || []).find(c => c.id === id) || cards.find(c => c.id === id) : null;
+  if(!id && cards.length >= MAX_CARDS){ alert(`最多 ${MAX_CARDS} 張追蹤卡，請先刪掉用不到的`); return; }
+  draft = src ? JSON.parse(JSON.stringify(src)) : {
+    id: "c" + Date.now().toString(36), type:"event", name:"", city:"SEL",
+    shows:[{date:"", time:"18:00"}], arrive_days:1, same_day:false, return_days:1, same_night:false,
+    date_from:"", date_to:"", nights_min:3, nights_max:7, alert_out:3500, alert_ret:3500};
+  ["out","ret","roundtrips","windows","status","hasData","pending"].forEach(k => delete draft[k]);
+  draft._new = !src;
+  openSheet(src ? "✏️ 編輯追蹤卡" : "＋ 新增追蹤卡");
+  renderEditor();
+}
+function renderEditor(){
+  const d = draft;
+  const typeSeg = d._new ? `<div class="field"><div class="seg">
+      <button data-t="event" class="${d.type === "event" ? "on" : ""}">🎤 場次</button>
+      <button data-t="range" class="${d.type === "range" ? "on" : ""}">📅 日期區間</button></div>
+      <div class="hint" style="margin-top:6px">${d.type === "event" ? "為某一場活動追蹤，只查場次前後幾天" : "一段日期內每天都查，找最便宜的日子去玩"}</div></div>` : "";
+  const nameHint = d.type === "event" ? "例如：NMIXX 首爾 Day2" : "例如：大阪過年";
+  let body = `${typeSeg}
+    <div class="field"><label>卡片名稱</label>
+      <input type="text" id="e_name" maxlength="30" placeholder="${nameHint}" value="${esc(d.name)}" style="margin-top:8px"></div>
+    <div class="field"><label>城市</label><select id="e_city" style="margin-top:8px">${cityOptions(d.city)}</select>
+      <div class="hint">同一個城市的機場會一起比，例如首爾＝仁川＋金浦</div></div>`;
+  if(d.type === "event"){
+    body += `<div class="field"><label>場次日期與開演時間</label>
+      ${d.shows.map((s, i) => `<div class="pair"><input type="date" data-i="${i}" class="e_sd" value="${s.date}">
+        <input type="time" data-i="${i}" class="e_st" value="${s.time || ""}">
+        ${d.shows.length > 1 ? `<button class="rm" data-i="${i}" aria-label="刪除這場">×</button>` : '<span class="rm" style="visibility:hidden"></span>'}</div>`).join("")}
+      <button class="mini" id="e_addShow">＋ 再加一場（例如 Day1、Day2 都要看）</button></div>
+    <div class="field"><label>去程</label>
+      <div class="pair"><span style="flex:0 0 auto">比較場次前</span><select id="e_arr">${[1,2,3].map(n => `<option ${n == d.arrive_days ? "selected" : ""}>${n}</option>`).join("")}</select><span style="flex:0 0 auto">天抵達的航班</span></div>
+      <label class="chk"><input type="checkbox" id="e_sameday" ${d.same_day ? "checked" : ""}><span>也考慮<b>場次當天</b>才到<br><small class="sub">只算開演前 4 小時以前落地的航班</small></span></label></div>
+    <div class="field"><label>回程</label>
+      <div class="pair"><span style="flex:0 0 auto">比較散場後</span><select id="e_ret">${[1,2,3].map(n => `<option ${n == d.return_days ? "selected" : ""}>${n}</option>`).join("")}</select><span style="flex:0 0 auto">天內出發的航班</span></div>
+      <label class="chk"><input type="checkbox" id="e_samenight" ${d.same_night ? "checked" : ""}><span>也考慮<b>散場當晚</b>就回<br><small class="sub">只算開演 5 小時後才起飛的航班（演出約 3 小時＋到機場 2 小時）</small></span></label></div>`;
+  }else{
+    body += `<div class="field"><label>出發日期範圍</label>
+      <div class="pair"><input type="date" id="e_from" value="${d.date_from || ""}"><input type="date" id="e_to" value="${d.date_to || ""}"></div></div>
+    <div class="field"><label>來回組合：待幾晚</label>
+      <div class="pair"><input type="number" id="e_nmin" min="1" max="30" value="${d.nights_min}"><span style="flex:0 0 auto">到</span><input type="number" id="e_nmax" min="1" max="30" value="${d.nights_max}"><span style="flex:0 0 auto">晚</span></div></div>`;
+  }
+  body += `<div class="field"><label>通知門檻（單程低於就推播 TG）</label>
+      <div class="pair"><span style="flex:0 0 auto">去程</span><input type="number" id="e_aout" min="0" step="100" value="${d.alert_out ?? ""}">
+      <span style="flex:0 0 auto">回程</span><input type="number" id="e_aret" min="0" step="100" value="${d.alert_ret ?? ""}"></div></div>
+    <div class="hint" id="e_est" style="margin-top:8px"></div>`;
+  $("sheetBody").innerHTML = body;
+  $("sheetActions").innerHTML = `<button class="primary" id="e_save">儲存</button>
+    ${d._new ? "" : '<button class="secondary danger" id="e_del">刪除這張追蹤卡</button>'}`;
+
+  // 綁定
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { readEditor(); draft.type = b.dataset.t; renderEditor(); });
+  $("e_addShow") && ($("e_addShow").onclick = () => {
+    readEditor(); const last = draft.shows.at(-1);
+    let next = "";
+    if(last.date){ const t = new Date(last.date + "T00:00:00"); t.setDate(t.getDate() + 1); next = isoOf(t); }
+    draft.shows.push({date: next, time: last.time || "18:00"}); renderEditor();
+  });
+  document.querySelectorAll("#sheetBody .rm[data-i]").forEach(b => b.onclick = () => { readEditor(); draft.shows.splice(+b.dataset.i, 1); renderEditor(); });
+  $("sheetBody").oninput = $("sheetBody").onchange = () => { readEditor(); updateEstimate(); };
+  $("e_save").onclick = saveCard;
+  $("e_del") && ($("e_del").onclick = deleteCard);
+  updateEstimate();
+}
+function readEditor(){
+  const d = draft, v = id => $(id)?.value;
+  d.name = v("e_name")?.trim() ?? d.name; d.city = v("e_city") || d.city;
+  d.alert_out = v("e_aout") ? +v("e_aout") : null; d.alert_ret = v("e_aret") ? +v("e_aret") : null;
+  if(d.type === "event" && $("e_arr")){
+    document.querySelectorAll(".e_sd").forEach(el => d.shows[+el.dataset.i].date = el.value);
+    document.querySelectorAll(".e_st").forEach(el => d.shows[+el.dataset.i].time = el.value);
+    d.arrive_days = +v("e_arr"); d.return_days = +v("e_ret");
+    d.same_day = $("e_sameday").checked; d.same_night = $("e_samenight").checked;
+  }else if(d.type === "range" && $("e_from")){
+    d.date_from = v("e_from"); d.date_to = v("e_to"); d.nights_min = +v("e_nmin"); d.nights_max = +v("e_nmax");
+  }
+}
+function updateEstimate(){
+  const d = draft, routes = CITIES[d.city]?.routes.length || 1;
+  let days = 0;
+  if(d.type === "event") days = (d.arrive_days || 0) + (d.return_days || 0) + (d.same_day ? 1 : 0) + (d.same_night ? 1 : 0);
+  else if(d.date_from && d.date_to) days = Math.max(0, Math.round((new Date(d.date_to) - new Date(d.date_from)) / 86400000) + 1) * 2;
+  $("e_est").textContent = days ? `每次查價這張卡約 ${days * routes} 次查詢（約 ${Math.max(1, Math.round(days * routes * 3.5 / 60))} 分鐘）` : "";
+}
+function validate(d){
+  if(!d.name) return "請填卡片名稱";
+  if(!CITIES[d.city]) return "請選城市";
+  if(d.type === "event"){
+    if(d.shows.some(s => !s.date)) return "每一場都要選日期";
+    if(d.shows.some(s => d.same_day || d.same_night ? !s.time : false)) return "勾了當天到／當晚回，就要填開演時間";
+    if(showsOf(d).at(-1).date < todayIso()) return "場次日期已經過了";
+    if(new Set(d.shows.map(s => s.date)).size !== d.shows.length) return "同一天不要重複填";
+  }else{
+    if(!d.date_from || !d.date_to) return "請選出發日期範圍";
+    if(d.date_from > d.date_to) return "開始日期不能晚於結束日期";
+    if(d.date_to < todayIso()) return "日期範圍已經過了";
+    if(!(d.nights_min >= 1) || d.nights_min > d.nights_max) return "待幾晚：左邊要小於等於右邊";
+  }
+  return null;
+}
+function cleanCard(d){
+  const base = {id:d.id, type:d.type, name:d.name, city:d.city, alert_out:d.alert_out, alert_ret:d.alert_ret};
+  return d.type === "event"
+    ? {...base, shows: showsOf(d).map(s => ({date:s.date, time:s.time || ""})),
+       arrive_days:d.arrive_days, same_day:!!d.same_day, return_days:d.return_days, same_night:!!d.same_night}
+    : {...base, date_from:d.date_from, date_to:d.date_to, nights_min:d.nights_min, nights_max:d.nights_max};
+}
+async function saveCard(){
+  readEditor();
+  const err = validate(draft); if(err){ say(err, "err"); return; }
+  if(!ensureKey()) return;
+  const card = cleanCard(draft);
+  $("e_save").disabled = true; say("儲存中…");
+  try{
+    const next = await updateConfig(cfg => {
+      const list = cfg.cards || [];
+      const i = list.findIndex(c => c.id === card.id);
+      if(i >= 0) list[i] = card;
+      else{ if(list.length >= MAX_CARDS){ say(`最多 ${MAX_CARDS} 張追蹤卡`, "err"); return null; } list.push(card); }
+      return {...cfg, cards:list};
+    }, `${draft._new ? "新增" : "修改"}追蹤卡：${card.name}`);
+    if(!next) return;
+    pubCfg = next; selId = card.id; selDay = null; dir = "out"; merge(); render(); refreshKeyUI();
+    say("✅ 已儲存！電腦開著的話 15 分鐘內會開始查價，查完約幾分鐘後重新整理這頁", "ok");
+  }catch(e){ say("網路錯誤，請稍後再試", "err"); }
+  finally{ $("e_save") && ($("e_save").disabled = false); }
+}
+async function deleteCard(){
+  if(!confirm(`確定刪除「${draft.name}」？價格走勢紀錄也會一起清掉。`)) return;
+  if(!ensureKey()) return;
+  say("刪除中…");
+  try{
+    const next = await updateConfig(cfg => ({...cfg, cards:(cfg.cards || []).filter(c => c.id !== draft.id)}), `刪除追蹤卡：${draft.name}`);
+    if(!next) return;
+    pubCfg = next; selId = null; merge();
+    selId = (cards.find(x => x.status !== "ended") || cards[0])?.id || null;
+    render(); closeSheet();
+  }catch(e){ say("網路錯誤，請稍後再試", "err"); }
+}
+$("addCard").onclick = () => openEditor(null);
+
+/* 共用設定 */
+async function openGlobal(){
+  openSheet("⚙️ 共用設定");
+  const g = pubCfg || {};
+  $("sheetBody").innerHTML = `
+    <div class="field"><label>大跌也通知 <span class="val" id="v_drop"></span></label>
+      <div class="hint">某天的價格比上次查到的降超過這個幅度，也會通知（所有卡片共用）</div>
+      <input type="range" id="g_drop" min="5" max="50" step="5" value="${g.alert_drop_percent ?? 10}"></div>
+    <div class="field"><label>只看直飛 <input type="checkbox" class="switch" id="g_direct" ${(g.max_stops ?? 0) === 0 ? "checked" : ""}></label>
+      <div class="hint">關掉的話會一起比轉一次機的航班</div></div>
+    <div class="field"><label>每日摘要時間 <span class="val" id="v_hour"></span></label>
+      <div class="hint">每天這個時間之後的第一次查價，會發一則所有卡片的摘要到 TG</div>
+      <input type="range" id="g_hour" min="6" max="23" step="1" value="${g.daily_summary_hour ?? 9}"></div>
+    <div class="field" style="border:0"><label>多久查一次 <span class="val" id="v_int"></span></label>
+      <div class="hint">電腦開著時的自動查價間隔</div>
+      <input type="range" id="g_int" min="1" max="12" step="1" value="${g.local_interval_hours ?? 4}"></div>`;
+  $("sheetActions").innerHTML = `<button class="primary" id="g_save">儲存設定</button>
+    <button class="secondary" id="runNow">🔄 立即重新查價</button>`;
+  const labels = () => { $("v_drop").textContent = $("g_drop").value + "%"; $("v_hour").textContent = $("g_hour").value + ":00";
+    $("v_int").textContent = `每 ${$("g_int").value} 小時`; };
+  $("sheetBody").oninput = labels; labels();
+  $("g_save").onclick = async () => {
+    if(!ensureKey()) return;
+    $("g_save").disabled = true; say("儲存中…");
+    try{
+      const next = await updateConfig(cfg => ({...cfg, alert_drop_percent:+$("g_drop").value,
+        max_stops:$("g_direct").checked ? 0 : 1, daily_summary_hour:+$("g_hour").value,
+        local_interval_hours:+$("g_int").value}), "從網頁更新共用設定");
+      if(next){ pubCfg = next; refreshKeyUI(); say("✅ 已儲存！下次查價會套用", "ok"); }
+    }catch(e){ say("網路錯誤，請稍後再試", "err"); }
+    finally{ $("g_save").disabled = false; }
+  };
+  $("runNow").onclick = runNow;
+}
+async function runNow(){
   if(!ensureKey()) return;
   $("runNow").disabled = true; say("送出中…");
   try{
-    // 查價改在自己電腦上跑：寫一個請求檔，電腦每 15 分鐘檢查一次，看到就開始查價
+    // 查價在自己電腦上跑：寫一個請求檔，電腦每 15 分鐘檢查一次，看到就開始查價
     const path = "/contents/data/run_request.json";
     const cur = await gh(path);
     const sha = cur.ok ? (await cur.json()).sha : undefined;
-    const body = {message: "網頁要求立即重新查價",
-      content: toB64(JSON.stringify({requested_at: new Date().toISOString()}) + "\n")};
+    const body = {message:"網頁要求立即重新查價", content: toB64(JSON.stringify({requested_at: new Date().toISOString()}) + "\n")};
     if(sha) body.sha = sha;
     const r = await gh(path, {method:"PUT", body: JSON.stringify(body)});
-    if(r.ok){ refreshKeyUI(); say("✅ 已送出！電腦開著的話 15 分鐘內會開始查價，查完約 10 分鐘後重新整理這頁", "ok"); }
+    if(r.ok){ refreshKeyUI(); say("✅ 已送出！電腦開著的話 15 分鐘內會開始查價，查完後重新整理這頁", "ok"); }
     else say(explain(r.status), "err");
   }catch(e){ say("網路錯誤，請稍後再試", "err"); }
   finally{ $("runNow").disabled = false; }
-};
-
-$("forgetKey").onclick = () => { setKey(""); refreshKeyUI(); say("已清除這台裝置上的鑰匙"); };
+}
+$("openGlobal").onclick = openGlobal;
 
 load();
 </script>
