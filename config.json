@@ -59,6 +59,16 @@
           "dep": "02:25",
           "arr": "06:30",
           "pin_price": 5240
+        },
+        {
+          "day": "2027-02-20",
+          "dir": "out",
+          "flight": "GK12",
+          "airline": "捷星日本航空",
+          "route": "TPE→NRT",
+          "dep": "02:30",
+          "arr": "06:35",
+          "pin_price": 5563
         }
       ]
     },
