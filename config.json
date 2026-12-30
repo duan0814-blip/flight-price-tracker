@@ -59,6 +59,16 @@
           "dep": "15:25",
           "arr": "17:55",
           "pin_price": 5423
+        },
+        {
+          "day": "2027-02-23",
+          "dir": "ret",
+          "flight": "GK55",
+          "airline": "捷星日本航空",
+          "route": "KIX→TPE",
+          "dep": "14:55",
+          "arr": "17:15",
+          "pin_price": 5085
         }
       ]
     },
