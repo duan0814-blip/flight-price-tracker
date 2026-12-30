@@ -1,12 +1,10 @@
-name: 追蹤機票價格
+name: 追蹤機票價格（備用，平常不跑）
 
+# 2026-12-29 起查價改在自己電腦上執行（run_local.py + Windows 工作排程器）。
+# 原因：GitHub 的機器在美國機房，Google 不給機房 IP 航班資料，在這裡跑會全部失敗。
+# 這裡只保留手動按鈕，之後如果 Google 不再擋機房 IP，可以把 schedule 加回來。
 on:
-  schedule:
-    - cron: "17 */4 * * *"   # 每 4 小時一次（UTC 時間，台北 08:17、12:17、16:17…）
-  workflow_dispatch:          # 可以在 Actions 頁面手動按「Run workflow」
-  push:                       # 改了設定或程式就自動重新查價
-    branches: [main]
-    paths: [config.json, tracker.py, requirements.txt]
+  workflow_dispatch:
 
 permissions:
   contents: write
