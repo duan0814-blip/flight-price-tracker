@@ -104,6 +104,9 @@
   .opt .om{flex:1;min-width:0}
   .opt small{color:var(--muted)}
   .opt b{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .banner{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--mid-bg);font-size:14px;font-weight:600}
+  .banner.ok{background:var(--good-bg);color:var(--good)}
+  .banner.warn{color:var(--warn)}
   .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;background:var(--mid-bg);margin-left:4px;font-weight:600}
 
   .detail h3{margin:0 0 6px;font-size:17px}
@@ -251,7 +254,10 @@ function migrateLatest(l, h){
 /* ---------- 載入 ---------- */
 async function load(){
   const bust = "?t=" + Date.now();
-  const get = async p => { try{ const r = await fetch(p + bust); return r.ok ? await r.json() : null; }catch(e){ return null; } };
+  const get = async p => {
+    if(getKey()){ const j = await ghRaw(p); if(j) return j; }
+    try{ const r = await fetch(p + bust); return r.ok ? await r.json() : null; }catch(e){ return null; }
+  };
   const [l, h, c] = await Promise.all([get("data/latest.json"), get("data/history.json"), get("config.json")]);
   [latest, history] = migrateLatest(l, h || {});
   pubCfg = migrateCfg(c);
@@ -319,7 +325,7 @@ function render(){
     }
     let price;
     if(c.status === "ended") price = "不再查價";
-    else if(!c.hasData || c.pending) price = "⏳ 等待查價（電腦開著的話約 15～30 分鐘）";
+    else if(!c.hasData || c.pending) price = "⏳ 等待查價（電腦開著的話約 1～3 分鐘）";
     else if(c.roundtrips[0]) price = `來回最低 <b>${money(c.roundtrips[0].total)}</b>`;
     else price = "目前查無符合的航班";
     return `<div class="tile ${c.id === selId ? "sel" : ""} ${c.status === "ended" ? "ended" : ""}" data-id="${esc(c.id)}">
@@ -542,7 +548,7 @@ async function toggleWatch(c, w, btn){
       card.watch = list;
       return cfg;
     }, `${removing ? "取消關注" : "關注"}班機：${w.flight} ${w.day}`);
-    if(next){ pubCfg = next; merge(); render(); }
+    if(next){ pubCfg = next; merge(); render(); waitForUpdate(); }
     else alert($("msg").textContent || "儲存失敗，請稍後再試");
   }catch(e){ alert("網路錯誤，請稍後再試"); }
   finally{ btn.disabled = false; }
@@ -591,6 +597,41 @@ const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n
 const toB64 = s => { const bytes = new TextEncoder().encode(s); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
 function gh(path, opts={}){
   return fetch(API + path, {...opts, headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer " + getKey(), ...(opts.headers||{})}});
+}
+// 用 API 讀 repo 裡的檔案（拿到的一定是最新版）
+async function ghRaw(path){
+  try{
+    const r = await gh("/contents/" + path + "?ref=main&t=" + Date.now(), {headers:{"Accept":"application/vnd.github.raw"}, cache:"no-store"});
+    return r.ok ? await r.json() : null;
+  }catch(e){ return null; }
+}
+// 存檔／按立即查價之後：每 15 秒看一次 latest.json 有沒有更新，有就自動重畫（最多等 15 分鐘）
+let waitTimer = null;
+function waitForUpdate(){
+  if(!getKey()) return;
+  let since = latest?.updated || "";
+  const started = Date.now();
+  clearInterval(waitTimer);
+  setBanner("⏳ 已通知電腦查價，完成後這頁會自動更新（通常 1～3 分鐘）");
+  waitTimer = setInterval(async () => {
+    if(Date.now() - started > 15 * 60000){
+      clearInterval(waitTimer); setBanner("⚠️ 等了 15 分鐘還沒更新，查價電腦可能沒開機", "warn"); return;
+    }
+    const l = await ghRaw("data/latest.json");
+    if(l && l.updated && l.updated !== since){
+      await load();
+      // 剛好遇到存檔前就開始的那一輪：資料還是舊設定的，繼續等下一輪
+      if(cards.some(c => c.pending && c.status !== "ended")){ since = l.updated; return; }
+      clearInterval(waitTimer);
+      setBanner("✅ 查價完成，已更新", "ok");
+      setTimeout(() => setBanner(""), 8000);
+    }
+  }, 15000);
+}
+function setBanner(text, kind=""){
+  let b = $("banner");
+  if(!b){ b = document.createElement("div"); b.id = "banner"; $("tiles").before(b); }
+  b.textContent = text; b.className = "banner " + kind; b.hidden = !text;
 }
 function say(text, kind=""){ const m = $("msg"); m.textContent = text; m.className = "msg " + kind; }
 function explain(status){
@@ -776,7 +817,8 @@ async function saveCard(){
     }, `${draft._new ? "新增" : "修改"}追蹤卡：${card.name}`);
     if(!next) return;
     pubCfg = next; selId = card.id; selDay = null; dir = "out"; merge(); render(); refreshKeyUI();
-    say("✅ 已儲存！電腦開著的話 15 分鐘內會開始查價，查完約幾分鐘後重新整理這頁", "ok");
+    say("✅ 已儲存！電腦會馬上開始查價，完成後頁面自動更新", "ok");
+    waitForUpdate();
   }catch(e){ say("網路錯誤，請稍後再試", "err"); }
   finally{ $("e_save") && ($("e_save").disabled = false); }
 }
@@ -822,7 +864,7 @@ async function openGlobal(){
       const next = await updateConfig(cfg => ({...cfg, alert_drop_percent:+$("g_drop").value,
         max_stops:$("g_direct").checked ? 0 : 1, daily_summary_hour:+$("g_hour").value,
         local_interval_hours:+$("g_int").value}), "從網頁更新共用設定");
-      if(next){ pubCfg = next; refreshKeyUI(); say("✅ 已儲存！下次查價會套用", "ok"); }
+      if(next){ pubCfg = next; refreshKeyUI(); say("✅ 已儲存！電腦會馬上用新設定查價", "ok"); waitForUpdate(); }
     }catch(e){ say("網路錯誤，請稍後再試", "err"); }
     finally{ $("g_save").disabled = false; }
   };
@@ -832,14 +874,14 @@ async function runNow(){
   if(!ensureKey()) return;
   $("runNow").disabled = true; say("送出中…");
   try{
-    // 查價在自己電腦上跑：寫一個請求檔，電腦每 15 分鐘檢查一次，看到就開始查價
+    // 查價在自己電腦上跑：寫一個請求檔，電腦每分鐘檢查一次，看到就開始查價
     const path = "/contents/data/run_request.json";
     const cur = await gh(path);
     const sha = cur.ok ? (await cur.json()).sha : undefined;
     const body = {message:"網頁要求立即重新查價", content: toB64(JSON.stringify({requested_at: new Date().toISOString()}) + "\n")};
     if(sha) body.sha = sha;
     const r = await gh(path, {method:"PUT", body: JSON.stringify(body)});
-    if(r.ok){ refreshKeyUI(); say("✅ 已送出！電腦開著的話 15 分鐘內會開始查價，查完後重新整理這頁", "ok"); }
+    if(r.ok){ refreshKeyUI(); say("✅ 已送出！電腦會馬上開始查價，完成後頁面自動更新", "ok"); waitForUpdate(); }
     else say(explain(r.status), "err");
   }catch(e){ say("網路錯誤，請稍後再試", "err"); }
   finally{ $("runNow").disabled = false; }
