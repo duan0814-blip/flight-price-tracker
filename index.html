@@ -31,7 +31,17 @@
   .tile{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-width:0}
   .tile.sel{border-color:var(--accent)}
   .tile.ended{opacity:.5}
+  .tile{display:flex;gap:12px;align-items:flex-start}
+  .tile .tb{flex:1;min-width:0}
   .tile .tt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo{flex:0 0 auto;width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;border:1px solid var(--line)}
+  .logo.big{width:72px;height:72px;border-radius:16px}
+  .vtitle{display:flex;gap:12px;align-items:center;min-width:0}
+  .grp{display:flex;gap:8px}
+  .grp button{flex:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .grp button.on{border-color:var(--accent)}
+  .grp img,.grp .none{width:40px;height:40px;border-radius:10px;object-fit:cover;background:#fff}
+  .grp .none{display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--line)}
   .tile .ts{font-size:12px;color:var(--muted);margin-top:1px}
   .tile .tp{margin-top:6px;font-size:13px;color:var(--muted)}
   .tile .tp b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -79,6 +89,21 @@
   .flt.low .fp{color:var(--good)}
   .flt.cheapest .fp::before{content:"最低 ";font-size:11px;color:var(--good);font-weight:600}
   .flt.stale .fp::after{content:"*"}
+  .wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .wrow:last-of-type{border:0}
+  .wrow .wm{min-width:0;flex:1;cursor:pointer}
+  .wrow small{display:block;color:var(--muted)}
+  .wrow .fp{font-weight:700;font-size:17px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+  .wrow .fp small{font-size:12px;font-weight:600}
+  .down{color:var(--good)!important} .up{color:var(--bad)!important}
+  .star{border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;padding:4px;color:var(--muted)}
+  .star.on{color:#f5b301}
+  .star:disabled{opacity:.4}
+  .opt{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .opt:last-child{border:0}
+  .opt .om{flex:1;min-width:0}
+  .opt small{color:var(--muted)}
+  .opt b{white-space:nowrap;font-variant-numeric:tabular-nums}
   .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;background:var(--mid-bg);margin-left:4px;font-weight:600}
 
   .detail h3{margin:0 0 6px;font-size:17px}
@@ -183,6 +208,12 @@ const CITIES = {
   BKK:{name:"曼谷", country:"泰國", routes:[["TPE","BKK"],["TPE","DMK"]]},
 };
 const MAX_CARDS = 6;
+// 追的團體：選了就在卡片上顯示 logo（logo 檔放在 repo 根目錄；換圖時把 ?v= 加 1，瀏覽器才會抓新圖）
+const GROUPS = {
+  nmixx:   {name:"NMIXX",    logo:"logo-nmixx.svg?v=2"},
+  fromis9: {name:"fromis_9", logo:"logo-fromis9.jpg?v=2"},
+};
+const logoImg = (c, big) => GROUPS[c.group] ? `<img class="logo ${big ? "big" : ""}" src="${GROUPS[c.group].logo}" alt="${GROUPS[c.group].name}">` : "";
 const $ = id => document.getElementById(id);
 const money = n => "NT$" + Number(n).toLocaleString("en-US");
 const DOW = "日一二三四五六";
@@ -193,6 +224,8 @@ const todayIso = () => isoOf(new Date());
 function fmtDate(iso){ const d = new Date(iso + "T00:00:00"); return `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}）`; }
 function daysUntil(iso){ return Math.round((new Date(iso + "T00:00:00") - new Date(todayIso() + "T00:00:00")) / 86400000); }
 const showsOf = c => [...(c.shows || [])].sort((a,b) => a.date < b.date ? -1 : 1);
+const retCity = c => c.ret_city || c.city;
+const citiesLabel = c => retCity(c) === c.city ? cityName(c.city) : `${cityName(c.city)}進・${cityName(retCity(c))}出`;
 
 let latest = null, history = {}, pubCfg = null;
 let cards = [];                 // 畫面用：設定 + 最新資料合在一起
@@ -240,14 +273,17 @@ function merge(){
       : !cfgCard.date_to || cfgCard.date_to < todayIso();
     // 設定改過、資料還沒重新查：data 仍可顯示，但標記等待中
     const pending = !d || (!d.legacy && JSON.stringify(cfgSig(cfgCard)) !== JSON.stringify(cfgSig(d)));
-    return {...cfgCard, out:d?.out || {}, ret:d?.ret || {}, roundtrips:d?.roundtrips || [],
+    const dw = Object.fromEntries((d?.watch || []).map(w => [w.day + "|" + w.flight, w]));
+    const watch = (cfgCard.watch || []).map(w => ({...w, ...(dw[w.day + "|" + w.flight] || {status:"waiting"}),
+      pin_price:w.pin_price}));
+    return {...cfgCard, watch, flights:d?.flights || {}, out:d?.out || {}, ret:d?.ret || {}, roundtrips:d?.roundtrips || [],
             windows:d?.windows, status: ended ? "ended" : "active", hasData: !!d, pending};
   });
 }
 function cfgSig(c){
   return c.type === "event"
-    ? [c.city, c.shows, c.arrive_days, c.same_day, c.return_days, c.same_night]
-    : [c.city, c.date_from, c.date_to, c.nights_min, c.nights_max];
+    ? [c.city, c.ret_city || "", c.shows, c.arrive_days, c.same_day, c.return_days, c.same_night]
+    : [c.city, c.ret_city || "", c.date_from, c.date_to, c.nights_min, c.nights_max];
 }
 
 function renderMeta(){
@@ -266,11 +302,11 @@ function renderMeta(){
 function cardWhen(c){
   if(c.type === "event"){
     const s = showsOf(c);
-    if(!s.length) return cityName(c.city);
+    if(!s.length) return citiesLabel(c);
     const first = s[0], more = s.length > 1 ? ` 等 ${s.length} 場` : "";
-    return `${cityName(c.city)}｜${fmtDate(first.date)}${first.time ? " " + first.time : ""}${more}`;
+    return `${citiesLabel(c)}｜${fmtDate(first.date)}${first.time ? " " + first.time : ""}${more}`;
   }
-  return `${cityName(c.city)}｜${fmtDate(c.date_from)}～${fmtDate(c.date_to)}`;
+  return `${citiesLabel(c)}｜${fmtDate(c.date_from)}～${fmtDate(c.date_to)}`;
 }
 function render(){
   const tiles = cards.map(c => {
@@ -287,9 +323,10 @@ function render(){
     else if(c.roundtrips[0]) price = `來回最低 <b>${money(c.roundtrips[0].total)}</b>`;
     else price = "目前查無符合的航班";
     return `<div class="tile ${c.id === selId ? "sel" : ""} ${c.status === "ended" ? "ended" : ""}" data-id="${esc(c.id)}">
-      <div class="tt">${icon} ${esc(c.name || cityName(c.city))}</div>
+      ${logoImg(c)}<div class="tb">
+      <div class="tt">${GROUPS[c.group] ? "" : icon + " "}${esc(c.name || cityName(c.city))}</div>
       <div class="ts">${esc(cardWhen(c))}${badge}</div>
-      <div class="tp">${price}</div></div>`;
+      <div class="tp">${price}</div></div></div>`;
   }).join("");
   $("tiles").innerHTML = tiles || '<div class="card empty" style="grid-column:1/-1">還沒有追蹤卡，按右上角「＋ 新增」開始</div>';
   $("tiles").querySelectorAll(".tile").forEach(el => el.onclick = () => { selId = el.dataset.id; selDay = null; dir = "out"; render(); });
@@ -298,20 +335,21 @@ function render(){
 
 /* ---------- 單張卡 ---------- */
 const curCard = () => cards.find(c => c.id === selId);
-const dirLabel = (c, d) => d === "out" ? `去程 台北→${cityName(c.city)}` : `回程 ${cityName(c.city)}→台北`;
+const dirLabel = (c, d) => d === "out" ? `去程 台北→${cityName(c.city)}` : `回程 ${cityName(retCity(c))}→台北`;
 const threshold = (c, d) => c[d === "out" ? "alert_out" : "alert_ret"];
 
 function renderView(){
   const c = curCard(), v = $("view");
   if(!c){ v.innerHTML = ""; return; }
   const head = `<div class="card"><div class="vhead">
-      <div><h2>${c.type === "event" ? "🎤" : "📅"} ${esc(c.name || cityName(c.city))}</h2>
+      <div class="vtitle">${logoImg(c, true)}<div><h2>${GROUPS[c.group] ? "" : (c.type === "event" ? "🎤 " : "📅 ")}${esc(c.name || cityName(c.city))}</h2>
       <div class="sub">${c.type === "event"
-        ? showsOf(c).map(s => `${fmtDate(s.date)} ${s.time || ""}`).join("、") + `｜${cityName(c.city)}`
-        : `${fmtDate(c.date_from)}～${fmtDate(c.date_to)}｜${cityName(c.city)}｜來回 ${c.nights_min}–${c.nights_max} 晚`}</div>
-      ${c.pending && c.status !== "ended" ? '<div class="sub warn">⏳ 設定剛改過，等電腦下次查價後更新（下面是舊資料或還沒有資料）</div>' : ""}</div>
+        ? showsOf(c).map(s => `${fmtDate(s.date)} ${s.time || ""}`).join("、") + `｜${citiesLabel(c)}`
+        : `${fmtDate(c.date_from)}～${fmtDate(c.date_to)}｜${citiesLabel(c)}｜來回 ${c.nights_min}–${c.nights_max} 晚`}</div>
+      ${c.pending && c.status !== "ended" ? '<div class="sub warn">⏳ 設定剛改過，等電腦下次查價後更新（下面是舊資料或還沒有資料）</div>' : ""}</div></div>
       <button class="edit" id="editCard">✏️ 編輯</button></div></div>`;
-  v.innerHTML = head + (c.type === "event" ? eventBody(c) : rangeBody(c));
+  v.innerHTML = head + watchSection(c) + (c.type === "event" ? eventBody(c) : rangeBody(c));
+  bindWatch(c);
   $("editCard").onclick = () => openEditor(c.id);
   if(c.type === "event") bindEvent(c); else bindRange(c);
   renderDetail(c);
@@ -428,7 +466,86 @@ function renderDetail(c){
     <div class="row"><span>時間</span><span>${info.dep} → ${info.arr}</span></div>
     <div class="row"><span>轉機</span><span>${info.stops ? info.stops + " 次" : "直飛"}</span></div>
     ${chart(series)}
-    <a class="btn" href="${esc(info.url)}" target="_blank" rel="noopener">到 Google Flights 訂票 →</a>`;
+    <a class="btn" href="${esc(info.url)}" target="_blank" rel="noopener">到 Google Flights 訂票 →</a>
+    ${flightList(c)}`;
+  box.querySelectorAll(".star[data-i]").forEach(b => b.onclick = () => {
+    const f = (c.flights?.[dir]?.[selDay] || [])[+b.dataset.i];
+    if(f) toggleWatch(c, {day:selDay, dir, flight:f.flight, airline:f.airline, route:f.route, dep:f.dep, arr:f.arr, pin_price:f.price}, b);
+  });
+}
+
+/* ---------- ⭐ 關注的班機 ---------- */
+const MAX_WATCH = 10;
+const isWatched = (c, day, flight, route) => (c.watch || []).some(w => w.day === day && w.flight === flight && (!route || w.route === route));
+function flightList(c){
+  const list = c.pending ? [] : (c.flights?.[dir]?.[selDay] || []);
+  if(!list.length) return "";
+  return `<div class="sub" style="margin-top:16px">這天符合條件的航班（${list.length} 班）・按 ☆ 關注某一班，降價會通知你</div>
+    ${list.map((f, i) => {
+      const on = isWatched(c, selDay, f.flight, f.route);
+      return `<div class="opt"><button class="star ${on ? "on" : ""}" data-i="${i}" ${f.flight ? "" : "disabled"} aria-label="${on ? "取消關注" : "關注這班"}">${on ? "★" : "☆"}</button>
+        <div class="om"><b>${f.dep} → ${f.arr}</b>${f.next_day ? "<small> +1天</small>" : ""}<br>
+        <small>${esc(f.airline)} ${esc(f.flight || "")}｜${f.route}${f.aircraft ? "｜" + esc(f.aircraft) : ""}</small></div>
+        <b>${money(f.price)}</b></div>`;
+    }).join("")}`;
+}
+let openWatch = null;
+function watchSection(c){
+  const list = c.watch || [];
+  if(!list.length) return "";
+  const rows = [...list].sort((a,b) => (a.day + a.dep) < (b.day + b.dep) ? -1 : 1).map(w => {
+    let price = "—", note = "";
+    if(w.status === "departed") note = "已起飛";
+    else if(w.status === "missing") note = "⚠️ 這次查不到這班（可能售完、停飛或改時間）";
+    else if(w.status === "waiting" || !w.price) note = "⏳ 等待下次查價";
+    if(w.price && w.status === "ok"){
+      const diff = w.pin_price ? w.price - w.pin_price : 0;
+      price = money(w.price) + (diff
+        ? `<small class="${diff < 0 ? "down" : "up"}">${diff < 0 ? "▼" : "▲"} ${money(Math.abs(diff))}（跟關注時比）</small>`
+        : `<small class="sub">跟關注時一樣</small>`);
+    }
+    const key = `${w.day}|${w.flight}`;
+    const open = openWatch === key;
+    return `<div class="wrow"><div class="wm" data-w="${esc(key)}"><b>${fmtDate(w.day)} ${w.dir === "out" ? "去程" : "回程"}</b>
+        <small>${esc(w.airline)} ${esc(w.flight)}｜${w.route}｜${w.dep} → ${w.arr}${w.stale ? "｜沿用上次價格" : ""}</small>
+        ${note ? `<small class="warn">${note}</small>` : ""}</div>
+      <div class="fp">${price}</div>
+      <button class="star on" data-unw="${esc(key)}" aria-label="取消關注">★</button></div>
+      ${open ? `<div>${chart(history[`${c.id}|w|${w.day}|${w.flight}`] || [])}
+        ${w.url ? `<a class="btn" href="${esc(w.url)}" target="_blank" rel="noopener">到 Google Flights 訂票 →</a>` : ""}</div>` : ""}`;
+  }).join("");
+  return `<div class="card"><div class="sec"><h2>⭐ 關注的班機</h2><span class="sub">降價就通知・點一下看走勢</span></div>${rows}</div>`;
+}
+function bindWatch(c){
+  document.querySelectorAll(".wm[data-w]").forEach(el => el.onclick = () => {
+    openWatch = openWatch === el.dataset.w ? null : el.dataset.w; renderView();
+  });
+  document.querySelectorAll(".star[data-unw]").forEach(b => b.onclick = () => {
+    const [day, flight] = b.dataset.unw.split("|");
+    toggleWatch(c, {day, flight}, b);
+  });
+}
+async function toggleWatch(c, w, btn){
+  if(!getKey()){
+    // 鑰匙還沒設定：打開共用設定面板讓使用者貼
+    openGlobal(); say("關注班機要先設定 GitHub 鑰匙：貼在下面後按「儲存設定」，再回來按 ☆", "err"); return;
+  }
+  const removing = isWatched(c, w.day, w.flight, w.route);
+  if(!removing && (c.watch || []).length >= MAX_WATCH){ alert(`每張卡最多關注 ${MAX_WATCH} 班`); return; }
+  btn.disabled = true;
+  try{
+    const next = await updateConfig(cfg => {
+      const card = (cfg.cards || []).find(x => x.id === c.id);
+      if(!card) return null;
+      const list = (card.watch || []).filter(x => !(x.day === w.day && x.flight === w.flight));
+      if(!removing) list.push(w);
+      card.watch = list;
+      return cfg;
+    }, `${removing ? "取消關注" : "關注"}班機：${w.flight} ${w.day}`);
+    if(next){ pubCfg = next; merge(); render(); }
+    else alert($("msg").textContent || "儲存失敗，請稍後再試");
+  }catch(e){ alert("網路錯誤，請稍後再試"); }
+  finally{ btn.disabled = false; }
 }
 
 function chart(series){
@@ -530,7 +647,8 @@ function openEditor(id){
     id: "c" + Date.now().toString(36), type:"event", name:"", city:"SEL",
     shows:[{date:"", time:"18:00"}], arrive_days:1, same_day:false, return_days:1, same_night:false,
     date_from:"", date_to:"", nights_min:3, nights_max:7, alert_out:3500, alert_ret:3500};
-  ["out","ret","roundtrips","windows","status","hasData","pending"].forEach(k => delete draft[k]);
+  ["out","ret","roundtrips","windows","status","hasData","pending","flights"].forEach(k => delete draft[k]);
+  if(src) draft.watch = ((pubCfg?.cards || []).find(c => c.id === id)?.watch) || [];
   draft._new = !src;
   openSheet(src ? "✏️ 編輯追蹤卡" : "＋ 新增追蹤卡");
   renderEditor();
@@ -542,11 +660,17 @@ function renderEditor(){
       <button data-t="range" class="${d.type === "range" ? "on" : ""}">📅 日期區間</button></div>
       <div class="hint" style="margin-top:6px">${d.type === "event" ? "為某一場活動追蹤，只查場次前後幾天" : "一段日期內每天都查，找最便宜的日子去玩"}</div></div>` : "";
   const nameHint = d.type === "event" ? "例如：NMIXX 首爾 Day2" : "例如：大阪過年";
-  let body = `${typeSeg}
+  const grpSeg = `<div class="field"><label>團體</label><div class="grp" style="margin-top:8px">
+      ${Object.entries(GROUPS).map(([k,g]) => `<button data-g="${k}" class="${d.group === k ? "on" : ""}"><img src="${g.logo}" alt="">${g.name}</button>`).join("")}
+      <button data-g="" class="${GROUPS[d.group] ? "" : "on"}"><span class="none">🧳</span>旅遊／其他</button></div></div>`;
+  let body = `${typeSeg}${grpSeg}
     <div class="field"><label>卡片名稱</label>
       <input type="text" id="e_name" maxlength="30" placeholder="${nameHint}" value="${esc(d.name)}" style="margin-top:8px"></div>
-    <div class="field"><label>城市</label><select id="e_city" style="margin-top:8px">${cityOptions(d.city)}</select>
-      <div class="hint">同一個城市的機場會一起比，例如首爾＝仁川＋金浦</div></div>`;
+    <div class="field"><label>去程城市（飛去哪）</label><select id="e_city" style="margin-top:8px">${cityOptions(d.city)}</select>
+      <div class="hint">同一個城市的機場會一起比，例如首爾＝仁川＋金浦</div>
+      <label style="margin-top:10px">回程城市（從哪飛回來）</label>
+      <select id="e_rcity" style="margin-top:8px"><option value="">同去程城市</option>${cityOptions(d.ret_city)}</select>
+      <div class="hint">巡演跑不同城市時用，例如東京進、大阪出</div></div>`;
   if(d.type === "event"){
     body += `<div class="field"><label>場次日期與開演時間</label>
       ${d.shows.map((s, i) => `<div class="pair"><input type="date" data-i="${i}" class="e_sd" value="${s.date}">
@@ -575,6 +699,7 @@ function renderEditor(){
 
   // 綁定
   document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { readEditor(); draft.type = b.dataset.t; renderEditor(); });
+  document.querySelectorAll(".grp button").forEach(b => b.onclick = () => { readEditor(); draft.group = b.dataset.g; renderEditor(); });
   $("e_addShow") && ($("e_addShow").onclick = () => {
     readEditor(); const last = draft.shows.at(-1);
     let next = "";
@@ -590,6 +715,7 @@ function renderEditor(){
 function readEditor(){
   const d = draft, v = id => $(id)?.value;
   d.name = v("e_name")?.trim() ?? d.name; d.city = v("e_city") || d.city;
+  if($("e_rcity")) d.ret_city = v("e_rcity") === d.city ? "" : v("e_rcity");
   d.alert_out = v("e_aout") ? +v("e_aout") : null; d.alert_ret = v("e_aret") ? +v("e_aret") : null;
   if(d.type === "event" && $("e_arr")){
     document.querySelectorAll(".e_sd").forEach(el => d.shows[+el.dataset.i].date = el.value);
@@ -601,15 +727,16 @@ function readEditor(){
   }
 }
 function updateEstimate(){
-  const d = draft, routes = CITIES[d.city]?.routes.length || 1;
-  let days = 0;
-  if(d.type === "event") days = (d.arrive_days || 0) + (d.return_days || 0) + (d.same_day ? 1 : 0) + (d.same_night ? 1 : 0);
-  else if(d.date_from && d.date_to) days = Math.max(0, Math.round((new Date(d.date_to) - new Date(d.date_from)) / 86400000) + 1) * 2;
-  $("e_est").textContent = days ? `每次查價這張卡約 ${days * routes} 次查詢（約 ${Math.max(1, Math.round(days * routes * 3.5 / 60))} 分鐘）` : "";
+  const d = draft, ro = CITIES[d.city]?.routes.length || 1, rr = CITIES[retCity(d)]?.routes.length || 1;
+  let n = 0;
+  if(d.type === "event") n = ((d.arrive_days || 0) + (d.same_day ? 1 : 0)) * ro + ((d.return_days || 0) + (d.same_night ? 1 : 0)) * rr;
+  else if(d.date_from && d.date_to) n = Math.max(0, Math.round((new Date(d.date_to) - new Date(d.date_from)) / 86400000) + 1) * (ro + rr);
+  $("e_est").textContent = n ? `每次查價這張卡約 ${n} 次查詢（約 ${Math.max(1, Math.round(n * 3.5 / 60))} 分鐘）` : "";
 }
 function validate(d){
   if(!d.name) return "請填卡片名稱";
   if(!CITIES[d.city]) return "請選城市";
+  if(d.ret_city && !CITIES[d.ret_city]) return "回程城市不正確";
   if(d.type === "event"){
     if(d.shows.some(s => !s.date)) return "每一場都要選日期";
     if(d.shows.some(s => d.same_day || d.same_night ? !s.time : false)) return "勾了當天到／當晚回，就要填開演時間";
@@ -625,6 +752,9 @@ function validate(d){
 }
 function cleanCard(d){
   const base = {id:d.id, type:d.type, name:d.name, city:d.city, alert_out:d.alert_out, alert_ret:d.alert_ret};
+  if(d.ret_city && d.ret_city !== d.city) base.ret_city = d.ret_city;
+  if(GROUPS[d.group]) base.group = d.group;
+  if(d.watch?.length) base.watch = d.watch;
   return d.type === "event"
     ? {...base, shows: showsOf(d).map(s => ({date:s.date, time:s.time || ""})),
        arrive_days:d.arrive_days, same_day:!!d.same_day, return_days:d.return_days, same_night:!!d.same_night}
