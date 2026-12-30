@@ -13,6 +13,7 @@
       "city": "TYO",
       "alert_out": 4000,
       "alert_ret": 5000,
+      "ret_city": "OSA",
       "shows": [
         {
           "date": "2027-02-20",
