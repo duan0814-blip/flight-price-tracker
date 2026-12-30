@@ -7,18 +7,6 @@
   "request_delay_seconds": 2,
   "cards": [
     {
-      "id": "c1",
-      "type": "range",
-      "name": "台北⇄首爾",
-      "city": "SEL",
-      "date_from": "2027-01-01",
-      "date_to": "2027-01-31",
-      "nights_min": 3,
-      "nights_max": 7,
-      "alert_out": 3500,
-      "alert_ret": 3500
-    },
-    {
       "id": "cmy9lp48w",
       "type": "event",
       "name": "fromis_9 日本飯咪",
