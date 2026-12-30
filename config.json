@@ -49,6 +49,16 @@
           "dep": "02:30",
           "arr": "06:35",
           "pin_price": 6163
+        },
+        {
+          "day": "2027-02-23",
+          "dir": "ret",
+          "flight": "MM27",
+          "airline": "樂桃航空",
+          "route": "KIX→TPE",
+          "dep": "15:25",
+          "arr": "17:55",
+          "pin_price": 5423
         }
       ]
     },
