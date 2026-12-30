@@ -14,6 +14,7 @@
       "alert_out": 4000,
       "alert_ret": 5000,
       "ret_city": "OSA",
+      "group": "fromis9",
       "shows": [
         {
           "date": "2027-02-20",
