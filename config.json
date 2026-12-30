@@ -1,35 +1,44 @@
 {
-  "_說明": "建議直接在網頁右上角「⚙️ 設定」調整；也可以手動改這個檔",
-  "date_from": "2027-01-01",
-  "date_to": "2027-01-31",
-  "outbound_routes": [
-    [
-      "TPE",
-      "ICN"
-    ],
-    [
-      "TSA",
-      "GMP"
-    ]
-  ],
-  "return_routes": [
-    [
-      "ICN",
-      "TPE"
-    ],
-    [
-      "GMP",
-      "TSA"
-    ]
-  ],
   "currency": "TWD",
   "adults": 1,
   "max_stops": 0,
-  "alert_below_outbound": 3500,
-  "alert_below_return": 3500,
   "alert_drop_percent": 10,
-  "roundtrip_min_nights": 3,
-  "roundtrip_max_nights": 7,
   "daily_summary_hour": 9,
-  "request_delay_seconds": 2
+  "request_delay_seconds": 2,
+  "cards": [
+    {
+      "id": "c1",
+      "type": "range",
+      "name": "台北⇄首爾",
+      "city": "SEL",
+      "date_from": "2027-01-01",
+      "date_to": "2027-01-31",
+      "nights_min": 3,
+      "nights_max": 7,
+      "alert_out": 3500,
+      "alert_ret": 3500
+    },
+    {
+      "id": "cmy9lp48w",
+      "type": "event",
+      "name": "fromis_9 日本飯咪",
+      "city": "TYO",
+      "alert_out": 4000,
+      "alert_ret": 5000,
+      "shows": [
+        {
+          "date": "2027-02-20",
+          "time": "16:00"
+        },
+        {
+          "date": "2027-02-22",
+          "time": "18:00"
+        }
+      ],
+      "arrive_days": 1,
+      "same_day": true,
+      "return_days": 1,
+      "same_night": false
+    }
+  ]
 }
