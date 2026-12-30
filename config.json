@@ -33,16 +33,6 @@
         {
           "day": "2027-02-19",
           "dir": "out",
-          "flight": "MM620",
-          "airline": "樂桃航空",
-          "route": "TPE→NRT",
-          "dep": "02:25",
-          "arr": "06:30",
-          "pin_price": 5240
-        },
-        {
-          "day": "2027-02-19",
-          "dir": "out",
           "flight": "GK12",
           "airline": "捷星日本航空",
           "route": "TPE→NRT",
