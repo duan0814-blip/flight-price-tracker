@@ -28,7 +28,19 @@
       "arrive_days": 1,
       "same_day": true,
       "return_days": 1,
-      "same_night": false
+      "same_night": false,
+      "watch": [
+        {
+          "day": "2027-02-19",
+          "dir": "out",
+          "flight": "MM620",
+          "airline": "樂桃航空",
+          "route": "TPE→NRT",
+          "dep": "02:25",
+          "arr": "06:30",
+          "pin_price": 5240
+        }
+      ]
     },
     {
       "id": "cmy9ltwsb",
