@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-30T13:48+08:00",
+ "updated": "2026-12-30T13:52+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -568,7 +568,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 7824,
+       "price": 7809,
        "airline": "泰越捷航空",
        "dep": "12:00",
        "arr": "14:20",
@@ -598,7 +598,7 @@
   {
    "id": "cmy9ltwsb",
    "type": "event",
-   "name": "NMIXX 二巡(小道)",
+   "name": "NMIXX 二巡(可能)",
    "city": "SEL",
    "alert_out": 3500,
    "alert_ret": 3500,
