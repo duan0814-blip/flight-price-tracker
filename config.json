@@ -27,6 +27,28 @@
       "same_day": true,
       "return_days": 1,
       "same_night": false
+    },
+    {
+      "id": "cmy9ltwsb",
+      "type": "event",
+      "name": "NMIXX 二巡(小道)",
+      "city": "SEL",
+      "alert_out": 3500,
+      "alert_ret": 3500,
+      "shows": [
+        {
+          "date": "2027-06-19",
+          "time": "18:00"
+        },
+        {
+          "date": "2027-06-20",
+          "time": "18:00"
+        }
+      ],
+      "arrive_days": 1,
+      "same_day": true,
+      "return_days": 1,
+      "same_night": true
     }
   ]
 }
