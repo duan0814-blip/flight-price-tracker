@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-30T13:31+08:00",
+ "updated": "2026-12-30T13:35+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -11,6 +11,7 @@
    "city": "TYO",
    "alert_out": 4000,
    "alert_ret": 5000,
+   "ret_city": "OSA",
    "shows": [
     {
      "date": "2027-02-20",
@@ -57,16 +58,16 @@
    },
    "ret": {
     "2027-02-23": {
-     "price": 3894,
-     "airline": "酷航",
-     "dep": "19:45",
-     "arr": "23:00",
+     "price": 4567,
+     "airline": "樂桃航空",
+     "dep": "07:15",
+     "arr": "09:45",
      "stops": 0,
-     "route": "NRT→TPE",
-     "flight": "TR875",
-     "aircraft": "Boeing 787",
+     "route": "KIX→TPE",
+     "flight": "MM23",
+     "aircraft": "Airbus A320neo",
      "next_day": false,
-     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
     }
    },
    "windows": {
@@ -94,7 +95,7 @@
      "out_date": "2027-02-19",
      "ret_date": "2027-02-23",
      "nights": 4,
-     "total": 7934,
+     "total": 8607,
      "out": {
       "price": 4040,
       "airline": "樂桃航空",
@@ -108,23 +109,23 @@
       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
      },
      "ret": {
-      "price": 3894,
-      "airline": "酷航",
-      "dep": "19:45",
-      "arr": "23:00",
+      "price": 4567,
+      "airline": "樂桃航空",
+      "dep": "07:15",
+      "arr": "09:45",
       "stops": 0,
-      "route": "NRT→TPE",
-      "flight": "TR875",
-      "aircraft": "Boeing 787",
+      "route": "KIX→TPE",
+      "flight": "MM23",
+      "aircraft": "Airbus A320neo",
       "next_day": false,
-      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
      }
     },
     {
      "out_date": "2027-02-20",
      "ret_date": "2027-02-23",
      "nights": 3,
-     "total": 9134,
+     "total": 9807,
      "out": {
       "price": 5240,
       "airline": "樂桃航空",
@@ -141,16 +142,16 @@
       }
      },
      "ret": {
-      "price": 3894,
-      "airline": "酷航",
-      "dep": "19:45",
-      "arr": "23:00",
+      "price": 4567,
+      "airline": "樂桃航空",
+      "dep": "07:15",
+      "arr": "09:45",
       "stops": 0,
-      "route": "NRT→TPE",
-      "flight": "TR875",
-      "aircraft": "Boeing 787",
+      "route": "KIX→TPE",
+      "flight": "MM23",
+      "aircraft": "Airbus A320neo",
       "next_day": false,
-      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
      }
     }
    ],
@@ -392,148 +393,148 @@
     "ret": {
      "2027-02-23": [
       {
-       "price": 3894,
-       "airline": "酷航",
-       "dep": "19:45",
-       "arr": "23:00",
+       "price": 4567,
+       "airline": "樂桃航空",
+       "dep": "07:15",
+       "arr": "09:45",
        "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "TR875",
-       "aircraft": "Boeing 787",
+       "route": "KIX→TPE",
+       "flight": "MM23",
+       "aircraft": "Airbus A320neo",
        "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 4767,
+       "price": 5085,
        "airline": "捷星日本航空",
-       "dep": "22:25",
-       "arr": "01:30",
+       "dep": "14:55",
+       "arr": "17:15",
        "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "GK11",
-       "aircraft": "Airbus A321neo",
-       "next_day": true,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 4822,
-       "airline": "台灣虎航",
-       "dep": "05:00",
-       "arr": "07:55",
-       "stops": 0,
-       "route": "HND→TPE",
-       "flight": "IT217",
+       "route": "KIX→TPE",
+       "flight": "GK55",
        "aircraft": "Airbus A320",
        "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNITkRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 4830,
-       "airline": "樂桃航空",
-       "dep": "12:40",
-       "arr": "16:05",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "MM621",
-       "aircraft": "Airbus A320neo",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 4830,
-       "airline": "樂桃航空",
-       "dep": "22:05",
-       "arr": "01:25",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "MM627",
-       "aircraft": "Airbus A320neo",
-       "next_day": true,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 4914,
-       "airline": "酷航",
-       "dep": "12:10",
-       "arr": "15:25",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "TR867",
-       "aircraft": "Boeing 787",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 5115,
-       "airline": "樂桃航空",
-       "dep": "05:45",
-       "arr": "08:55",
-       "stops": 0,
-       "route": "HND→TPE",
-       "flight": "MM859",
-       "aircraft": "Airbus A320neo",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNITkRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 5245,
-       "airline": "台灣虎航",
-       "dep": "11:25",
-       "arr": "14:45",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "IT201",
-       "aircraft": "Airbus A320",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 5459,
-       "airline": "捷星日本航空",
-       "dep": "08:30",
-       "arr": "11:50",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "GK13",
-       "aircraft": "Airbus A321neo",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 5459,
-       "airline": "捷星日本航空",
-       "dep": "12:35",
-       "arr": "15:50",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "GK15",
-       "aircraft": "Airbus A320",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 5726,
-       "airline": "樂桃航空",
-       "dep": "16:35",
-       "arr": "20:00",
-       "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "MM623",
-       "aircraft": "Airbus A320neo",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 6131,
+       "price": 5249,
        "airline": "泰國獅航",
-       "dep": "17:25",
-       "arr": "20:20",
+       "dep": "13:40",
+       "arr": "15:40",
        "stops": 0,
-       "route": "NRT→TPE",
-       "flight": "SL395",
+       "route": "KIX→TPE",
+       "flight": "SL397",
        "aircraft": "Boeing 737",
        "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNOUlRyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 5423,
+       "airline": "樂桃航空",
+       "dep": "10:10",
+       "arr": "12:40",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "MM25",
+       "aircraft": "Airbus A321",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 5423,
+       "airline": "樂桃航空",
+       "dep": "15:25",
+       "arr": "17:55",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "MM27",
+       "aircraft": "Airbus A320neo",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 5748,
+       "airline": "台灣虎航",
+       "dep": "11:30",
+       "arr": "13:50",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "IT211",
+       "aircraft": "Airbus A320",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 6278,
+       "airline": "台灣虎航",
+       "dep": "18:55",
+       "arr": "21:20",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "IT213",
+       "aircraft": "Airbus A320",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 6546,
+       "airline": "亞洲航空",
+       "dep": "20:55",
+       "arr": "23:15",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "AK177",
+       "aircraft": "Airbus A321neo",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 7798,
+       "airline": "中華航空",
+       "dep": "12:45",
+       "arr": "15:00",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "CI157",
+       "aircraft": "Airbus A350",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 7798,
+       "airline": "中華航空",
+       "dep": "14:30",
+       "arr": "16:50",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "CI153",
+       "aircraft": "Airbus A330",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 7824,
+       "airline": "泰越捷航空",
+       "dep": "12:00",
+       "arr": "14:20",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "VZ567",
+       "aircraft": "Boeing 737",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 8348,
+       "airline": "長榮航空",
+       "dep": "10:55",
+       "arr": "13:10",
+       "stops": 0,
+       "route": "KIX→TPE",
+       "flight": "BR177",
+       "aircraft": "Boeing 787-10",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       }
      ]
     }
@@ -1145,6 +1146,6 @@
    "watch": []
   }
  ],
- "checked": 17,
- "failed": 1
+ "checked": 15,
+ "failed": 0
 }
