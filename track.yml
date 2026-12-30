@@ -1,0 +1,43 @@
+name: 追蹤機票價格（備用，平常不跑）
+
+# 2026-12-29 起查價改在自己電腦上執行（run_local.py + Windows 工作排程器）。
+# 原因：GitHub 的機器在美國機房，Google 不給機房 IP 航班資料，在這裡跑會全部失敗。
+# 這裡只保留手動按鈕，之後如果 Google 不再擋機房 IP，可以把 schedule 加回來。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: track
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: 查價格並通知
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python tracker.py
+
+      - name: 存檔
+        if: always()
+        run: |
+          git config user.name "flight-bot"
+          git config user.email "flight-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "更新機票價格 $(TZ=Asia/Taipei date '+%m/%d %H:%M')"
+          git pull --rebase && git push

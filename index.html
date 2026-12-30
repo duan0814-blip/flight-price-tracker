@@ -195,8 +195,11 @@ async function load(){
   const u = new Date(latest.updated);
   const failNote = latest.failed
     ? `｜<span class="warn">⚠️ 本次 ${latest.failed}/${latest.checked} 筆查詢失敗，標 * 的是沿用上次的價格</span>` : "";
+  const hoursAgo = (Date.now() - u.getTime()) / 3600000;
+  const oldNote = hoursAgo > 6
+    ? `｜<span class="warn">⏸ 已 ${Math.floor(hoursAgo)} 小時沒更新（查價電腦可能沒開機）</span>` : "";
   document.getElementById("meta").innerHTML =
-    `最後更新 ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,"0")}:${String(u.getMinutes()).padStart(2,"0")}｜單程、1 位成人｜每 4 小時更新${failNote}`;
+    `最後更新 ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,"0")}:${String(u.getMinutes()).padStart(2,"0")}｜單程、1 位成人｜電腦開機時每 4 小時更新${failNote}${oldNote}`;
   render();
 }
 
@@ -384,8 +387,15 @@ $("runNow").onclick = async () => {
   if(!ensureKey()) return;
   $("runNow").disabled = true; say("送出中…");
   try{
-    const r = await gh("/actions/workflows/track.yml/dispatches", {method:"POST", body: JSON.stringify({ref:"main"})});
-    if(r.status === 204){ refreshKeyUI(); say("✅ 已開始查價，約 5–10 分鐘後重新整理這頁就會更新", "ok"); }
+    // 查價改在自己電腦上跑：寫一個請求檔，電腦每 15 分鐘檢查一次，看到就開始查價
+    const path = "/contents/data/run_request.json";
+    const cur = await gh(path);
+    const sha = cur.ok ? (await cur.json()).sha : undefined;
+    const body = {message: "網頁要求立即重新查價",
+      content: toB64(JSON.stringify({requested_at: new Date().toISOString()}) + "\n")};
+    if(sha) body.sha = sha;
+    const r = await gh(path, {method:"PUT", body: JSON.stringify(body)});
+    if(r.ok){ refreshKeyUI(); say("✅ 已送出！電腦開著的話 15 分鐘內會開始查價，查完約 10 分鐘後重新整理這頁", "ok"); }
     else say(explain(r.status), "err");
   }catch(e){ say("網路錯誤，請稍後再試", "err"); }
   finally{ $("runNow").disabled = false; }
