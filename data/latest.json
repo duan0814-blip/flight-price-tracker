@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-30T13:47+08:00",
+ "updated": "2026-12-30T13:48+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -52,6 +52,32 @@
      "pin_price": 6163,
      "price": 6163,
      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+     "status": "ok"
+    },
+    {
+     "day": "2027-02-23",
+     "dir": "ret",
+     "flight": "MM27",
+     "airline": "樂桃航空",
+     "route": "KIX→TPE",
+     "dep": "15:25",
+     "arr": "17:55",
+     "pin_price": 5423,
+     "price": 5423,
+     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+     "status": "ok"
+    },
+    {
+     "day": "2027-02-23",
+     "dir": "ret",
+     "flight": "GK55",
+     "airline": "捷星日本航空",
+     "route": "KIX→TPE",
+     "dep": "14:55",
+     "arr": "17:15",
+     "pin_price": 5085,
+     "price": 5085,
+     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjMoAGoFEgNLSVhyBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
      "status": "ok"
     }
    ],
@@ -838,6 +864,18 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
+       "price": 5862,
+       "airline": "易斯達航空",
+       "dep": "11:25",
+       "arr": "15:25",
+       "stops": 0,
+       "route": "TPE→ICN",
+       "flight": "ZE882",
+       "aircraft": "Boeing 737",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
        "price": 6220,
        "airline": "大韓航空",
        "dep": "18:55",
@@ -942,18 +980,6 @@
        "route": "TPE→ICN",
        "flight": "BR160",
        "aircraft": "Boeing 787",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 8402,
-       "airline": "長榮航空",
-       "dep": "07:30",
-       "arr": "11:00",
-       "stops": 0,
-       "route": "TPE→ICN",
-       "flight": "BR170",
-       "aircraft": "Airbus A330",
        "next_day": false,
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       }
