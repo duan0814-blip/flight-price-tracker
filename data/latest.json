@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-30T13:35+08:00",
+ "updated": "2026-12-30T13:40+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -12,6 +12,7 @@
    "alert_out": 4000,
    "alert_ret": 5000,
    "ret_city": "OSA",
+   "group": "fromis9",
    "shows": [
     {
      "date": "2027-02-20",
@@ -548,6 +549,7 @@
    "city": "SEL",
    "alert_out": 3500,
    "alert_ret": 3500,
+   "group": "nmixx",
    "shows": [
     {
      "date": "2027-06-19",
