@@ -95,5 +95,6 @@
       "return_days": 1,
       "same_night": true
     }
-  ]
+  ],
+  "local_interval_hours": 3
 }
