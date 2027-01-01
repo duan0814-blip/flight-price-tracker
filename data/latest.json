@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2027-01-02T01:47+08:00",
+ "updated": "2027-01-02T04:43+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -632,16 +632,16 @@
      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
     },
     "2027-06-19": {
-     "price": 7889,
-     "airline": "長榮航空",
-     "dep": "09:20",
-     "arr": "12:50",
+     "price": 6627,
+     "airline": "真航空",
+     "dep": "00:05",
+     "arr": "03:50",
      "stops": 0,
-     "route": "TSA→GMP",
-     "flight": "BR156",
+     "route": "TPE→ICN",
+     "flight": "LJ174",
      "aircraft": "Airbus A321",
      "next_day": false,
-     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
      "rule": {
       "arrive_by": "14:00"
      }
@@ -770,18 +770,18 @@
      "out_date": "2027-06-19",
      "ret_date": "2027-06-21",
      "nights": 2,
-     "total": 11512,
+     "total": 10250,
      "out": {
-      "price": 7889,
-      "airline": "長榮航空",
-      "dep": "09:20",
-      "arr": "12:50",
+      "price": 6627,
+      "airline": "真航空",
+      "dep": "00:05",
+      "arr": "03:50",
       "stops": 0,
-      "route": "TSA→GMP",
-      "flight": "BR156",
+      "route": "TPE→ICN",
+      "flight": "LJ174",
       "aircraft": "Airbus A321",
       "next_day": false,
-      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
       "rule": {
        "arrive_by": "14:00"
       }
@@ -803,18 +803,18 @@
      "out_date": "2027-06-19",
      "ret_date": "2027-06-20",
      "nights": 1,
-     "total": 12246,
+     "total": 10984,
      "out": {
-      "price": 7889,
-      "airline": "長榮航空",
-      "dep": "09:20",
-      "arr": "12:50",
+      "price": 6627,
+      "airline": "真航空",
+      "dep": "00:05",
+      "arr": "03:50",
       "stops": 0,
-      "route": "TSA→GMP",
-      "flight": "BR156",
+      "route": "TPE→ICN",
+      "flight": "LJ174",
       "aircraft": "Airbus A321",
       "next_day": false,
-      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
       "rule": {
        "arrive_by": "14:00"
       }
@@ -986,6 +986,30 @@
      ],
      "2027-06-19": [
       {
+       "price": 6627,
+       "airline": "真航空",
+       "dep": "00:05",
+       "arr": "03:50",
+       "stops": 0,
+       "route": "TPE→ICN",
+       "flight": "LJ174",
+       "aircraft": "Airbus A321",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 7475,
+       "airline": "中華航空",
+       "dep": "07:45",
+       "arr": "11:25",
+       "stops": 0,
+       "route": "TPE→ICN",
+       "flight": "CI160",
+       "aircraft": "Airbus A350",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
        "price": 7889,
        "airline": "長榮航空",
        "dep": "09:20",
@@ -996,6 +1020,18 @@
        "aircraft": "Airbus A321",
        "next_day": false,
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 8349,
+       "airline": "長榮航空",
+       "dep": "07:30",
+       "arr": "11:00",
+       "stops": 0,
+       "route": "TPE→ICN",
+       "flight": "BR170",
+       "aircraft": "Airbus A321",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       }
      ]
     },
@@ -1166,5 +1202,5 @@
   }
  ],
  "checked": 15,
- "failed": 1
+ "failed": 0
 }
