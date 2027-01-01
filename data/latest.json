@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2027-01-01T05:13+08:00",
+ "updated": "2027-01-01T08:09+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -346,7 +346,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 7099,
+       "price": 6499,
        "airline": "台灣虎航",
        "dep": "00:10",
        "arr": "04:00",
