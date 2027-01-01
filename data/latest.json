@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2027-01-01T08:09+08:00",
+ "updated": "2027-01-01T11:05+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -238,18 +238,6 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 4499,
-       "airline": "台灣虎航",
-       "dep": "13:30",
-       "arr": "17:30",
-       "stops": 0,
-       "route": "TPE→NRT",
-       "flight": "IT202",
-       "aircraft": "Airbus A320",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
        "price": 4560,
        "airline": "樂桃航空",
        "dep": "20:55",
@@ -282,6 +270,18 @@
        "route": "TPE→NRT",
        "flight": "TR866",
        "aircraft": "Boeing 787",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 4999,
+       "airline": "台灣虎航",
+       "dep": "13:30",
+       "arr": "17:30",
+       "stops": 0,
+       "route": "TPE→NRT",
+       "flight": "IT202",
+       "aircraft": "Airbus A320",
        "next_day": false,
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
@@ -346,7 +346,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6499,
+       "price": 7099,
        "airline": "台灣虎航",
        "dep": "00:10",
        "arr": "04:00",
@@ -372,18 +372,6 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjAoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 5399,
-       "airline": "台灣虎航",
-       "dep": "00:10",
-       "arr": "04:00",
-       "stops": 0,
-       "route": "TPE→HND",
-       "flight": "IT216",
-       "aircraft": "Airbus A320",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjAoAGoFEgNUUEVyBRIDSE5EQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
        "price": 5499,
        "airline": "台灣虎航",
        "dep": "06:35",
@@ -406,6 +394,18 @@
        "aircraft": "Airbus A321neo",
        "next_day": false,
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjAoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
+       "price": 5899,
+       "airline": "台灣虎航",
+       "dep": "00:10",
+       "arr": "04:00",
+       "stops": 0,
+       "route": "TPE→HND",
+       "flight": "IT216",
+       "aircraft": "Airbus A320",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjAoAGoFEgNUUEVyBRIDSE5EQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
        "price": 6451,
@@ -664,14 +664,14 @@
      }
     },
     "2027-06-21": {
-     "price": 3623,
-     "airline": "台灣虎航",
-     "dep": "00:30",
-     "arr": "02:15",
+     "price": 3437,
+     "airline": "易斯達航空",
+     "dep": "08:40",
+     "arr": "10:25",
      "stops": 0,
      "route": "ICN→TPE",
-     "flight": "IT603",
-     "aircraft": "Airbus A320",
+     "flight": "ZE881",
+     "aircraft": "Boeing 737",
      "next_day": false,
      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
     }
@@ -707,7 +707,7 @@
      "out_date": "2027-06-18",
      "ret_date": "2027-06-21",
      "nights": 3,
-     "total": 6855,
+     "total": 6669,
      "out": {
       "price": 3232,
       "airline": "酷航",
@@ -721,14 +721,14 @@
       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
      },
      "ret": {
-      "price": 3623,
-      "airline": "台灣虎航",
-      "dep": "00:30",
-      "arr": "02:15",
+      "price": 3437,
+      "airline": "易斯達航空",
+      "dep": "08:40",
+      "arr": "10:25",
       "stops": 0,
       "route": "ICN→TPE",
-      "flight": "IT603",
-      "aircraft": "Airbus A320",
+      "flight": "ZE881",
+      "aircraft": "Boeing 737",
       "next_day": false,
       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
      }
@@ -770,7 +770,7 @@
      "out_date": "2027-06-19",
      "ret_date": "2027-06-21",
      "nights": 2,
-     "total": 10249,
+     "total": 10063,
      "out": {
       "price": 6626,
       "airline": "真航空",
@@ -787,14 +787,14 @@
       }
      },
      "ret": {
-      "price": 3623,
-      "airline": "台灣虎航",
-      "dep": "00:30",
-      "arr": "02:15",
+      "price": 3437,
+      "airline": "易斯達航空",
+      "dep": "08:40",
+      "arr": "10:25",
       "stops": 0,
       "route": "ICN→TPE",
-      "flight": "IT603",
-      "aircraft": "Airbus A320",
+      "flight": "ZE881",
+      "aircraft": "Boeing 737",
       "next_day": false,
       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
      }
@@ -1052,6 +1052,18 @@
      ],
      "2027-06-21": [
       {
+       "price": 3437,
+       "airline": "易斯達航空",
+       "dep": "08:40",
+       "arr": "10:25",
+       "stops": 0,
+       "route": "ICN→TPE",
+       "flight": "ZE881",
+       "aircraft": "Boeing 737",
+       "next_day": false,
+       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
+      },
+      {
        "price": 3623,
        "airline": "台灣虎航",
        "dep": "00:30",
@@ -1180,18 +1192,6 @@
        "route": "ICN→TPE",
        "flight": "CI163",
        "aircraft": "Airbus A330",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 7266,
-       "airline": "大韓航空",
-       "dep": "16:10",
-       "arr": "17:50",
-       "stops": 0,
-       "route": "ICN→TPE",
-       "flight": "KE2029",
-       "aircraft": "Boeing 737",
        "next_day": false,
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       }
