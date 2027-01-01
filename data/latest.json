@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2027-01-01T22:51+08:00",
+ "updated": "2027-01-02T01:47+08:00",
  "currency": "TWD",
  "max_stops": 0,
  "cards": [
@@ -298,7 +298,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMTkoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 5162,
+       "price": 5161,
        "airline": "泰國獅航",
        "dep": "12:10",
        "arr": "16:25",
@@ -420,7 +420,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjAoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 9907,
+       "price": 9909,
        "airline": "長榮航空",
        "dep": "07:55",
        "arr": "12:00",
@@ -432,7 +432,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDItMjAoAGoFEgNUUEVyBRIDTlJUQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 10180,
+       "price": 10182,
        "airline": "長榮航空",
        "dep": "07:15",
        "arr": "11:00",
@@ -632,16 +632,16 @@
      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
     },
     "2027-06-19": {
-     "price": 6626,
-     "airline": "真航空",
-     "dep": "00:05",
-     "arr": "03:50",
+     "price": 7889,
+     "airline": "長榮航空",
+     "dep": "09:20",
+     "arr": "12:50",
      "stops": 0,
-     "route": "TPE→ICN",
-     "flight": "LJ174",
+     "route": "TSA→GMP",
+     "flight": "BR156",
      "aircraft": "Airbus A321",
      "next_day": false,
-     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+     "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
      "rule": {
       "arrive_by": "14:00"
      }
@@ -770,18 +770,18 @@
      "out_date": "2027-06-19",
      "ret_date": "2027-06-21",
      "nights": 2,
-     "total": 10249,
+     "total": 11512,
      "out": {
-      "price": 6626,
-      "airline": "真航空",
-      "dep": "00:05",
-      "arr": "03:50",
+      "price": 7889,
+      "airline": "長榮航空",
+      "dep": "09:20",
+      "arr": "12:50",
       "stops": 0,
-      "route": "TPE→ICN",
-      "flight": "LJ174",
+      "route": "TSA→GMP",
+      "flight": "BR156",
       "aircraft": "Airbus A321",
       "next_day": false,
-      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
       "rule": {
        "arrive_by": "14:00"
       }
@@ -803,18 +803,18 @@
      "out_date": "2027-06-19",
      "ret_date": "2027-06-20",
      "nights": 1,
-     "total": 10983,
+     "total": 12246,
      "out": {
-      "price": 6626,
-      "airline": "真航空",
-      "dep": "00:05",
-      "arr": "03:50",
+      "price": 7889,
+      "airline": "長榮航空",
+      "dep": "09:20",
+      "arr": "12:50",
       "stops": 0,
-      "route": "TPE→ICN",
-      "flight": "LJ174",
+      "route": "TSA→GMP",
+      "flight": "BR156",
       "aircraft": "Airbus A321",
       "next_day": false,
-      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
+      "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD",
       "rule": {
        "arrive_by": "14:00"
       }
@@ -864,7 +864,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6221,
+       "price": 6222,
        "airline": "大韓航空",
        "dep": "18:55",
        "arr": "22:35",
@@ -876,7 +876,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6626,
+       "price": 6627,
        "airline": "真航空",
        "dep": "00:05",
        "arr": "03:50",
@@ -888,7 +888,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6803,
+       "price": 6804,
        "airline": "大韓航空",
        "dep": "12:25",
        "arr": "15:55",
@@ -900,7 +900,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6803,
+       "price": 6804,
        "airline": "大韓航空",
        "dep": "13:20",
        "arr": "16:50",
@@ -912,7 +912,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6803,
+       "price": 6804,
        "airline": "大韓航空",
        "dep": "17:10",
        "arr": "20:40",
@@ -924,7 +924,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6904,
+       "price": 6906,
        "airline": "長榮航空",
        "dep": "15:15",
        "arr": "18:45",
@@ -936,7 +936,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 7161,
+       "price": 7163,
        "airline": "中華航空",
        "dep": "15:30",
        "arr": "19:05",
@@ -948,7 +948,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 7473,
+       "price": 7475,
        "airline": "中華航空",
        "dep": "07:45",
        "arr": "11:25",
@@ -960,7 +960,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 7887,
+       "price": 7889,
        "airline": "長榮航空",
        "dep": "09:20",
        "arr": "12:50",
@@ -972,7 +972,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTgoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 8347,
+       "price": 8349,
        "airline": "長榮航空",
        "dep": "07:30",
        "arr": "11:00",
@@ -986,31 +986,7 @@
      ],
      "2027-06-19": [
       {
-       "price": 6626,
-       "airline": "真航空",
-       "dep": "00:05",
-       "arr": "03:50",
-       "stops": 0,
-       "route": "TPE→ICN",
-       "flight": "LJ174",
-       "aircraft": "Airbus A321",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 7473,
-       "airline": "中華航空",
-       "dep": "07:45",
-       "arr": "11:25",
-       "stops": 0,
-       "route": "TPE→ICN",
-       "flight": "CI160",
-       "aircraft": "Airbus A350",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 7887,
+       "price": 7889,
        "airline": "長榮航空",
        "dep": "09:20",
        "arr": "12:50",
@@ -1020,18 +996,6 @@
        "aircraft": "Airbus A321",
        "next_day": false,
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUU0FyBRIDR01QQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
-      },
-      {
-       "price": 8347,
-       "airline": "長榮航空",
-       "dep": "07:30",
-       "arr": "11:00",
-       "stops": 0,
-       "route": "TPE→ICN",
-       "flight": "BR170",
-       "aircraft": "Airbus A321",
-       "next_day": false,
-       "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTkoAGoFEgNUUEVyBRIDSUNOQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       }
      ]
     },
@@ -1064,7 +1028,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 3926,
+       "price": 3923,
        "airline": "真航空",
        "dep": "21:35",
        "arr": "23:05",
@@ -1100,7 +1064,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6648,
+       "price": 6640,
        "airline": "長榮航空",
        "dep": "12:00",
        "arr": "13:35",
@@ -1148,7 +1112,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6809,
+       "price": 6802,
        "airline": "中華航空",
        "dep": "12:40",
        "arr": "14:15",
@@ -1160,7 +1124,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNJQ05yBRIDVFBFQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6809,
+       "price": 6802,
        "airline": "中華航空",
        "dep": "13:55",
        "arr": "15:35",
@@ -1172,7 +1136,7 @@
        "url": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMjEoAGoFEgNHTVByBRIDVFNBQgEBSAGYAQI=&hl=zh-TW&curr=TWD"
       },
       {
-       "price": 6809,
+       "price": 6802,
        "airline": "中華航空",
        "dep": "20:05",
        "arr": "21:50",
@@ -1202,5 +1166,5 @@
   }
  ],
  "checked": 15,
- "failed": 0
+ "failed": 1
 }
